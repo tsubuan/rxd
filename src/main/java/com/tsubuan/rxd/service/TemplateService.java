@@ -1,0 +1,76 @@
+package com.tsubuan.rxd.service;
+
+import java.util.List;
+
+import org.springframework.stereotype.Service;
+
+import com.tsubuan.rxd.exception.NotFoundException;
+import com.tsubuan.rxd.form.TemplateForm;
+import com.tsubuan.rxd.model.Template;
+import com.tsubuan.rxd.repository.TemplateRepository;
+
+import jakarta.transaction.Transactional;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+
+@Slf4j
+@Service
+@RequiredArgsConstructor
+public class TemplateService {
+  private final TemplateRepository templateRepository;
+  private final StationService stationService;
+
+  public List<Template> getAll() {
+    return templateRepository.findAll();
+  }
+
+  public Template getOne(Long id) {
+    return templateRepository.findById(id).orElseThrow();
+  }
+
+  @Transactional
+  public Template save(TemplateForm form) {
+    Template template = toTemplate(form);
+    return templateRepository.save(template);
+  }
+
+  @Transactional
+  public Template update(TemplateForm form, Long id) {
+    return templateRepository.findById(id)
+      .map(template -> {
+        template.setCode(form.getCode());
+        template.setTitle(form.getTitle());
+        template.setArtists(form.getArtists());
+        template.setArtwork(form.getArtwork());
+        template.setStartTime(form.getStartTime());
+        template.setDayOfWeek(form.getDayOfWeek());
+        template.setAutoImport(form.isAutoImport());
+        template.setStation(stationService.getByCode(form.getStationCode()));
+        return templateRepository.save(template);
+      })
+      .orElseThrow(() -> new NotFoundException("No Templates exists: " + id));
+  }
+
+  @Transactional
+  public void delete(Long id) {
+    templateRepository.deleteById(id);
+  }
+
+  public List<Template> getAutoImportable() {
+    return templateRepository.findByAutoImport(true);
+  }
+
+  private Template toTemplate(final TemplateForm form) {
+    Template template = new Template();
+    template.setId(form.getId());
+    template.setCode(form.getCode());
+    template.setTitle(form.getTitle());
+    template.setArtists(form.getArtists());
+    template.setArtwork(form.getArtwork());
+    template.setStartTime(form.getStartTime());
+    template.setDayOfWeek(form.getDayOfWeek());
+    template.setAutoImport(form.isAutoImport());
+    template.setStation(stationService.getByCode(form.getStationCode()));
+    return template;
+  }
+}

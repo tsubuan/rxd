@@ -1,0 +1,11 @@
+package com.tsubuan.rxd.repository;
+
+import java.util.List;
+
+import org.springframework.data.jpa.repository.JpaRepository;
+
+import com.tsubuan.rxd.model.Artist;
+
+public interface ArtistRepository extends JpaRepository<Artist, Long> {
+  List<Artist> findByChecked(boolean checked);
+}

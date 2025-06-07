@@ -1,0 +1,24 @@
+{
+  "properties": [
+    {
+      "name": "rxd.api-url",
+      "type": "java.lang.String",
+      "description": "Radiko API URL"
+    },
+    {
+      "name": "rxd.contents-dir",
+      "type": "java.lang.String",
+      "description": "media contents directory path"
+    },
+    {
+      "name": "rxd.contents-prefix",
+      "type": "java.lang.String",
+      "description": "media contents url prefix"
+    },
+    {
+      "name": "rxd.feed-period",
+      "type": "java.lang.Integer",
+      "description": "feed period"
+    }
+  ]
+}

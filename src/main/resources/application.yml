@@ -1,0 +1,29 @@
+spring:
+  application:
+    name: rxd
+  datasource:
+    url: jdbc:mysql://localhost:3306/radiko
+    username: radiko
+    password: secret
+    driver-class-name: com.mysql.cj.jdbc.Driver
+  sql:
+    init:
+      mode: never
+  jpa:
+    show-sql: true
+    open-in-view: true
+  data:
+    redis:
+      host: localhost
+      port: 6379
+server:
+  error:
+    include-stacktrace: never
+  address: 0.0.0.0
+  port: 8080
+rxd:
+  api-url: https://radiko.jp/v3
+  contents-dir: /opt/media0/radio
+  contents-prefix: http://kona.local:8080/radio/
+  feed-period: 14
+  
