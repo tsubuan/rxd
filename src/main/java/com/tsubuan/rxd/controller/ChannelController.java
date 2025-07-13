@@ -4,6 +4,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.tsubuan.rxd.exception.NotFoundException;
 import com.tsubuan.rxd.form.ChannelForm;
 import com.tsubuan.rxd.model.Channel;
 import com.tsubuan.rxd.repository.ChannelRepository;
@@ -13,8 +14,11 @@ import lombok.RequiredArgsConstructor;
 
 import java.util.List;
 
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 
 
@@ -30,13 +34,36 @@ public class ChannelController {
       return channelRepository.findAll();
   }
 
+  @GetMapping("/channel/{id}")
+  public Channel getOne(@PathVariable Long id) {
+    return channelRepository.findById(id).orElseThrow(() -> new NotFoundException("No Channel exists: " + id));
+  }
+
   @PostMapping("/channel")
   public @ResponseBody Channel newChannel(@RequestBody @Valid ChannelForm form) {
       Channel channel = new Channel();
       channel.setCode(form.getCode());
       channel.setTitle(form.getTitle());
       channel.setLink(form.getLink());
+      channel.setArtwork(form.getArtwork());
       channel.setDescription(form.getDescription());
       return channelRepository.save(channel);
+  }
+
+  @PutMapping("/channel/{id}")
+  public Channel updateChannel(@RequestBody @Valid ChannelForm form, @PathVariable Long id) {
+    return channelRepository.findById(id).map(channel -> {
+      channel.setCode(form.getCode());
+      channel.setTitle(form.getTitle());
+      channel.setArtwork(form.getArtwork());
+      channel.setLink(form.getLink());
+      channel.setDescription(form.getDescription());
+      return channelRepository.save(channel);
+    }).orElseThrow(() -> new NotFoundException("No Channel exists: " + id));
+  }
+
+  @DeleteMapping("/channel/{id}")
+  public void deleteChannel(@PathVariable Long id) {
+    channelRepository.deleteById(id);
   }
 }

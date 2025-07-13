@@ -6,8 +6,8 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import com.tsubuan.rxd.model.Region;
-import com.tsubuan.rxd.repository.RegionRepository;
+import com.tsubuan.rxd.meta.MetaRegion;
+import com.tsubuan.rxd.service.RegionService;
 
 import lombok.RequiredArgsConstructor;
 
@@ -15,10 +15,10 @@ import lombok.RequiredArgsConstructor;
 @RequestMapping(path = "/api")
 @RequiredArgsConstructor
 public class RegionController {
-  private final RegionRepository regionRepository;
+  private final RegionService regionService;
 
   @GetMapping("/region")
-  public List<Region> getAll() {
-    return regionRepository.findAll();
+  public List<MetaRegion> getAll() {
+    return regionService.getAllRegions();
   }
 }

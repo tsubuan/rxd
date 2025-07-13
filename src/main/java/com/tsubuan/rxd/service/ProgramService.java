@@ -15,8 +15,10 @@ import com.tsubuan.rxd.form.ProgramForm;
 import com.tsubuan.rxd.model.Channel;
 import com.tsubuan.rxd.model.JobInfo;
 import com.tsubuan.rxd.model.Program;
+import com.tsubuan.rxd.model.Radiko;
 import com.tsubuan.rxd.repository.ChannelRepository;
 import com.tsubuan.rxd.repository.ProgramRepository;
+import com.tsubuan.rxd.repository.RadikoRepository;
 
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
@@ -28,13 +30,14 @@ import lombok.extern.slf4j.Slf4j;
 public class ProgramService {
   private final ProgramRepository programRepository;
   private final ChannelRepository channelRepository;
+  private final RadikoRepository radikoRepository;
   private final StationService stationService;
   private final MediaService mediaService;
 
   private static final DateTimeFormatter DATE_TIME_FORMATTER = DateTimeFormatter.ofPattern("yyyyMMddHHmm");
 
   public List<Program> getAll() {
-    return programRepository.findAll();
+    return programRepository.findAll().stream().sorted(Comparator.comparing(Program::getDateTime)).toList();
   }
 
   public List<Program> getAllOfToday() {
@@ -114,6 +117,7 @@ public class ProgramService {
   }
 
   private Program toProgram(final ProgramForm form) {
+    Radiko radiko = radikoRepository.findById(form.getRadikoId()).orElse(null);
     return Program.builder()
       .id(form.getId())
       .code(form.getCode())
@@ -125,6 +129,7 @@ public class ProgramService {
       .radioDate(form.getDateTime().minusHours(5L).toLocalDate())
       .description(form.getDescription())
       .info(form.getInfo())
+      .radiko(radiko)
       .station(stationService.getByCode(form.getStationCode()))
       .length(0L)
       .build();

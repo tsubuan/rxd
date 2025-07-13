@@ -82,7 +82,7 @@ public class Radiko implements Serializable {
   private List<String> tags;
 
   @JsonIgnore
-  @OneToOne(mappedBy = "radiko")
+  @OneToOne(mappedBy = "radiko", fetch = FetchType.EAGER)
   private Program program;
 
   @Transient

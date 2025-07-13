@@ -24,6 +24,6 @@ server:
 rxd:
   api-url: https://radiko.jp/v3
   contents-dir: /opt/media0/radio
-  contents-prefix: http://kona.local:8080/radio/
+  contents-prefix: https://tsubuan.com/radio/contents/
   feed-period: 14
   

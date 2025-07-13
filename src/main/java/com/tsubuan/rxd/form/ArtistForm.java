@@ -3,7 +3,10 @@ package com.tsubuan.rxd.form;
 import java.io.Serial;
 import java.io.Serializable;
 
+import jakarta.validation.constraints.Max;
+import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 import lombok.Data;
 
@@ -24,4 +27,7 @@ public class ArtistForm implements Serializable {
   private boolean needFix;
 
   private boolean checked;
+
+  @NotNull @Min(1) @Max(9999)
+  private Integer sortOrder;
 }

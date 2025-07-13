@@ -5,6 +5,7 @@ import java.io.Serializable;
 import java.util.List;
 
 import jakarta.persistence.Entity;
+import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
@@ -29,6 +30,8 @@ public class Unit implements Serializable {
 
   private boolean checked;
 
-  @OneToMany(mappedBy = "unit")
+  private Integer sortOrder;
+
+  @OneToMany(mappedBy = "unit", fetch = FetchType.EAGER)
   private List<Artist> artists;
 }

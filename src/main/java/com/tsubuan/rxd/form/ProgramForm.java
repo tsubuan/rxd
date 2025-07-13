@@ -52,4 +52,6 @@ public class ProgramForm implements Serializable {
 
   @Size(max = 4096)
   private String info;
+
+  private Long radikoId;
 }

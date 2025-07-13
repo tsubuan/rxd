@@ -30,12 +30,14 @@ public class Artist implements Serializable {
 
   @JsonIgnore
   @ManyToOne(fetch = FetchType.EAGER)
-  @JoinColumn(name = "unit_code", referencedColumnName = "code")
+  @JoinColumn(name = "unit_id")
   private Unit unit;
 
   private boolean needFix;
 
   private boolean checked;
+
+  private Integer sortOrder;
 
   public String getUnitCode() {
     return unit != null ? unit.getCode() : "";

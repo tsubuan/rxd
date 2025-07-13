@@ -20,6 +20,10 @@ public class AreaService {
     return areaRepository.findAll();
   }
 
+  public List<Area> getByRegionId(long regionId) {
+    return areaRepository.findByRegionId(regionId);
+  }
+
   @Transactional
   public boolean updateChecked(Long id, boolean checked) {
     return areaRepository.findById(id).map(area -> {

@@ -2,13 +2,11 @@ package com.tsubuan.rxd.model;
 
 import java.io.Serial;
 import java.io.Serializable;
-import java.util.List;
 
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
-import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
 import lombok.Data;
 
@@ -26,7 +24,4 @@ public class Region implements Serializable {
   private String code;
 
   private String name;
-
-  @OneToMany(mappedBy = "region")
-  private List<Area> areas;
 }

@@ -24,6 +24,11 @@ public class AreaController {
     return areaService.getAll();
   }
 
+  @GetMapping("/area/{regionId}")
+  public List<Area> getByRegion(@PathVariable Long regionId) {
+    return areaService.getByRegionId(regionId);
+  }
+
   @PutMapping("/area/{id}/{checked}")
   public boolean updateChecked(@PathVariable Long id, @PathVariable boolean checked) {
     return areaService.updateChecked(id, checked);

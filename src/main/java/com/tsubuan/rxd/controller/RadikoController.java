@@ -15,6 +15,7 @@ import lombok.RequiredArgsConstructor;
 
 import java.util.List;
 
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PutMapping;
@@ -57,6 +58,11 @@ public class RadikoController {
   @PutMapping("/radiko/{id}")
   public @ResponseBody Radiko updateRadiko(@RequestBody @Valid RadikoForm form, @PathVariable Long id) {
     return radikoService.updateRadiko(form, id);
+  }
+
+  @DeleteMapping("/radiko/{id}")
+  public void delete(@PathVariable Long id) {
+    radikoService.delete(id);
   }
 
   @GetMapping("/radiko/template/{id}")

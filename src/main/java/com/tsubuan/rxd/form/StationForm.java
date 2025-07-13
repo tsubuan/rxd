@@ -24,5 +24,5 @@ public class StationForm implements Serializable {
   @Size(max = 32)
   private String stationName;
 
-  private Long areaCode;
+  private Long areaId;
 }

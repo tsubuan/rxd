@@ -8,7 +8,6 @@ import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Objects;
-import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
@@ -23,12 +22,10 @@ import org.springframework.web.util.UriTemplate;
 import com.tsubuan.rxd.config.AppProperties;
 import com.tsubuan.rxd.exception.NotFoundException;
 import com.tsubuan.rxd.form.RadikoForm;
-import com.tsubuan.rxd.model.Artist;
 import com.tsubuan.rxd.model.Program;
 import com.tsubuan.rxd.model.Radiko;
 import com.tsubuan.rxd.model.Station;
 import com.tsubuan.rxd.model.Template;
-import com.tsubuan.rxd.model.Unit;
 import com.tsubuan.rxd.radiko.RadikoProgram;
 import com.tsubuan.rxd.radiko.RadikoResponse;
 import com.tsubuan.rxd.radiko.RadikoTag;
@@ -54,9 +51,6 @@ public class RadikoService {
   private final StationService stationService;
   private final TemplateService templateService;
   private final ProgramService programService;
-  private final UnitService unitService;
-
-  private Pattern artistsPattern;
 
   public List<Radiko> getAll() {
     List<Template> templates = templateService.getAutoImportable();
@@ -83,6 +77,11 @@ public class RadikoService {
     return areaRepository.findByChecked(true).stream()
         .mapToInt(area -> fetchRadiko(date, area.getCode()))
         .sum();
+  }
+
+  @Transactional
+  public void delete(Long id) {
+    radikoRepository.deleteById(id);
   }
 
   @Transactional
@@ -234,13 +233,11 @@ public class RadikoService {
   private Radiko toRadiko(final RadikoProgram program, Station station) {
     LocalDateTime fromDateTime = LocalDateTime.parse(program.getFt(), DATE_TIME_FORMATTER);
     var performers = normalize(program.getPfm());
-    var artists = getFeaturedArtists(performers);
     var radiko = Radiko.builder()
         .progId(program.getId())
         .station(station)
         .title(normalize(program.getTitle()))
         .performers(performers)
-        .artists(artists.stream().map(Artist::getName).toList())
         .artwork(program.getImg())
         .dateTime(fromDateTime)
         .radioDate(fromDateTime.minusHours(5L).toLocalDate())
@@ -248,45 +245,20 @@ public class RadikoService {
         .url(program.getUrl())
         .description(stripHtml(program.getDesc()))
         .info(stripHtml(program.getInfo()))
+        .artists(artistService.getFeaturedArtists(performers))
         .tags(program.getTags().stream().map(RadikoTag::getName).toList())
         .build();
-    artists.stream()
-      .filter(Artist::isNeedFix)
-      .forEach(artist -> {
-        String defixedName = defixedName(artist);
-        radiko.setTitle(radiko.getTitle().replaceAll(defixedName, artist.getName()));
-        radiko.setPerformers(radiko.getPerformers().replaceAll(defixedName, artist.getName()));
-        radiko.setDescription(radiko.getDescription().replaceAll(defixedName, artist.getName()));
-    });
-    return radiko;
-  }
-
-  private List<Artist> getFeaturedArtists(final String performers) {
-    if (performers != null) {
-      return artistService.getAll().stream()
-        .filter(artist -> performers.contains(defixedName(artist)))
-        .toList();
+    if (radiko.getArtists().isEmpty()) {
+      radiko.setArtists(artistService.getFeaturedArtists(radiko.getDescription() + radiko.getInfo()));
     }
-    return Collections.emptyList();
+    return radiko;
   }
 
   private boolean containsFeaturedArtists(final RadikoProgram program) {
     String contents = Stream.of(program.getTitle(), program.getPfm(), program.getDesc(), program.getInfo())
         .map(this::normalize)
         .collect(Collectors.joining("\n"));
-    return getArtistsPattern().matcher(contents).find();
-  }
-
-  private Pattern getArtistsPattern() {
-    if (artistsPattern == null) {
-      String artistsRegex = artistService.getAll().stream()
-          .filter(Artist::isChecked)
-          .map(this::defixedName)
-          .collect(Collectors.joining("|"));
-      String unitRegex = unitService.getCheckedUnits().stream().map(Unit::getName).collect(Collectors.joining("|"));
-      artistsPattern = Pattern.compile(String.join("|", artistsRegex, unitRegex));
-    }
-    return artistsPattern;
+    return artistService.getArtistsPattern().matcher(contents).find();
   }
 
   private String normalize(final String src) {
@@ -295,13 +267,5 @@ public class RadikoService {
 
   private String stripHtml(final String src) {
     return normalize(Jsoup.parse(src).text());
-  }
-
-
-  private String defixedName(Artist artist) {
-    if (artist.isNeedFix()) {
-      return artist.getName().replaceAll("﨑", "崎");
-    }
-    return artist.getName();
   }
 }

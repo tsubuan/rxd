@@ -1,23 +1,38 @@
+DROP TABLE IF EXISTS regions;
+CREATE TABLE regions (
+    id BIGINT NOT NULL AUTO_INCREMENT PRIMARY KEY,
+    code VARCHAR(32) UNIQUE,
+    name VARCHAR(16) NOT NULL
+) ENGINE=INNODB;
+
+DROP TABLE IF EXISTS areas;
+CREATE TABLE areas (
+    id BIGINT NOT NULL AUTO_INCREMENT PRIMARY KEY,
+    code VARCHAR(4) UNIQUE,
+    name VARCHAR(8) NOT NULL,
+    region_id BIGINT NOT NULL,
+    checked BOOLEAN NOT NULL
+) ENGINE=INNODB;
+
 DROP TABLE IF EXISTS stations;
 CREATE TABLE stations (
     id BIGINT not null AUTO_INCREMENT PRIMARY KEY,
     code VARCHAR(32) UNIQUE,
     name VARCHAR(32) NOT NULL,
-    ascii_name VARCHAR(32) NOT NULL,
     logo VARCHAR(128),
     banner VARCHAR(128),
-    area_id BIGINT NOT NULL,
-    link VARCHAR(128),
-    region_id BIGINT NOT NULL
+    area_id TINYINT NOT NULL,
+    link VARCHAR(128)
 ) ENGINE=INNODB;
 
 DROP TABLE IF EXISTS artists;
 CREATE TABLE artists (
     id BIGINT not null AUTO_INCREMENT PRIMARY KEY,
     name VARCHAR(128) NOT NULL,
-    unit_code VARCHAR(32),
+    unit_id BIGINT,
     need_fix BOOLEAN NOT NULL,
-    checked BOOLEAN NOT NULL
+    checked BOOLEAN NOT NULL,
+    sort_order SMALLINT
 ) ENGINE=INNODB;
 
 DROP TABLE IF EXISTS units;
@@ -25,7 +40,8 @@ CREATE TABLE units (
     id BIGINT not null AUTO_INCREMENT PRIMARY KEY,
     code VARCHAR(32),
     name VARCHAR(128) NOT NULL,
-    checked BOOLEAN NOT NULL
+    checked BOOLEAN NOT NULL,
+    sort_order SMALLINT
 ) ENGINE=INNODB;
 
 DROP TABLE IF EXISTS programs;
@@ -86,20 +102,4 @@ CREATE TABLE templates (
     day_of_week TINYINT,
     start_time VARCHAR(8),
     auto_import BOOLEAN NOT NULL
-) ENGINE=INNODB;
-
-DROP TABLE IF EXISTS regions;
-CREATE TABLE regions (
-    id BIGINT NOT NULL AUTO_INCREMENT PRIMARY KEY,
-    code VARCHAR(32) UNIQUE,
-    name VARCHAR(16)
-) ENGINE=INNODB;
-
-DROP TABLE IF EXISTS areas;
-CREATE TABLE areas (
-    id BIGINT NOT NULL AUTO_INCREMENT PRIMARY KEY,
-    code VARCHAR(4) UNIQUE,
-    name VARCHAR(8),
-    region_id BIGINT,
-    checked BOOLEAN NOT NULL
 ) ENGINE=INNODB;

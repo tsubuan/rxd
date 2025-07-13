@@ -4,42 +4,50 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.tsubuan.rxd.form.ArtistForm;
 import com.tsubuan.rxd.model.Artist;
-import com.tsubuan.rxd.repository.ArtistRepository;
+import com.tsubuan.rxd.service.ArtistService;
 
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 
 import java.util.List;
 
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 
 @RestController
 @RequestMapping(path = "/api")
 @RequiredArgsConstructor
 public class ArtistController {
-  private final ArtistRepository artistRepository;
+  private final ArtistService artistService;
 
   @GetMapping("/artist")
   public List<Artist> getAll() {
-      return artistRepository.findAll();
+      return artistService.getAll();
   }
   
   @GetMapping("/artist/{id}")
   public Artist getByID(@PathVariable Long id) {
-      return artistRepository.findById(id).orElseThrow();
+      return artistService.getById(id);
   }
 
   @PostMapping("/artist")
-  public @ResponseBody Artist newArtist(@RequestBody @Valid Artist newArtist) {
-    return artistRepository.save(newArtist);
+  public @ResponseBody Artist newArtist(@RequestBody @Valid ArtistForm form) {
+    return artistService.save(form);
   }
 
-  @GetMapping("/artist/checked")
-  public List<Artist> getChecked() {
-    return artistRepository.findByChecked(true);
+  @PutMapping("/artist/{id}")
+  public Artist update(@RequestBody @Valid ArtistForm form, @PathVariable Long id) {
+    return artistService.update(form, id);
+  }
+
+  @DeleteMapping("/artist/{id}")
+  public void delete(@PathVariable Long id) {
+    artistService.delete(id);
   }
 }
