@@ -29,6 +29,11 @@ public class UnitController {
     return unitService.findAll();
   }
 
+  @RequestMapping("/unit/{id}")
+  public Unit getOne(@PathVariable Long id) {
+    return unitService.getOne(id);
+  }
+
   @RequestMapping("/unit/options")
   public List<SelectOption> getSelectOptions() {
     return unitService.findAll().stream().map(u -> new SelectOption(u.getName(), u.getCode())).toList();

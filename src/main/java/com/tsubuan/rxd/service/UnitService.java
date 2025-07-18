@@ -25,6 +25,10 @@ public class UnitService {
     );
   }
 
+  public Unit getOne(Long id) {
+    return unitRepository.findById(id).orElseThrow(() -> new NotFoundException("Unit not exists: " + id));
+  }
+
   public List<Unit> getCheckedUnits() {
     return unitRepository.findByChecked(true);
   }
