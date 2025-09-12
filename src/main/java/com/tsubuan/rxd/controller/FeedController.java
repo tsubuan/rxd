@@ -1,5 +1,7 @@
 package com.tsubuan.rxd.controller;
 
+import java.util.Optional;
+
 import org.springframework.context.annotation.Bean;
 import org.springframework.http.MediaType;
 import org.springframework.http.converter.json.Jackson2ObjectMapperBuilder;
@@ -14,15 +16,16 @@ import com.tsubuan.rxd.feed.FeedRss;
 import com.tsubuan.rxd.service.FeedService;
 
 import lombok.RequiredArgsConstructor;
-
 @RestController
 @RequiredArgsConstructor
 public class FeedController {
+  private static final String DEFAULT_FEED_CHANNEL = "radiko";
+
   private final FeedService feedService;
 
-  @GetMapping(path = "/feed/{code}", produces = MediaType.APPLICATION_RSS_XML_VALUE)
-  public FeedRss getFeed(@PathVariable String code) {
-    return feedService.getFeedRss(code);
+  @GetMapping(value = {"/feed", "/feed/{code}"}, produces = MediaType.APPLICATION_RSS_XML_VALUE)
+  public FeedRss getFeed(@PathVariable Optional<String> code) {
+    return feedService.getFeedRss(code.orElse(DEFAULT_FEED_CHANNEL));
   }
 
   @Bean 

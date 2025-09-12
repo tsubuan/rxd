@@ -4,9 +4,13 @@ import java.io.Serial;
 import java.io.Serializable;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.util.List;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.fasterxml.jackson.annotation.JsonProperty;
+import com.tsubuan.rxd.converter.StringListConverter;
 
+import jakarta.persistence.Convert;
 import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
@@ -14,7 +18,6 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
-import jakarta.persistence.OneToOne;
 import jakarta.persistence.Table;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -35,22 +38,27 @@ public class Program implements Serializable {
   @GeneratedValue(strategy = GenerationType.IDENTITY)
   private Long id;
 
-  private String code;
+  private String progId;
 
   private String title;
 
-  private String artists;
+  @Convert(converter = StringListConverter.class)
+  private List<String> artists;
+
+  private String performers;
 
   @JsonIgnore
   @ManyToOne(fetch = FetchType.EAGER)
   @JoinColumn(name = "stationCode", referencedColumnName = "code")
   private Station station;
 
-  public String getStationCode() {
+  @JsonProperty
+  public String stationCode() {
     return station.getCode();
   }
 
-  public String getStationName() {
+  @JsonProperty
+  public String stationName() {
     return station.getName();
   }
 
@@ -60,21 +68,24 @@ public class Program implements Serializable {
 
   private Integer duration;
 
+  private String url;
+
   private String artwork;
 
   private String description;
 
   private String info;
 
-  @JsonIgnore
-  @OneToOne
-  @JoinColumn(name = "radiko_id")
-  private Radiko radiko;
+  @Convert(converter = StringListConverter.class)
+  private List<String> tags;
 
-  @JsonIgnore
-  @ManyToOne
-  @JoinColumn(name = "template_id")
-  private Template template;
+  private String code;
 
-  private Long length;
+  private String templateCode;
+
+  private long contentLength;
+
+  public boolean isDownloaded() {
+    return  contentLength > 0;
+  }
 }

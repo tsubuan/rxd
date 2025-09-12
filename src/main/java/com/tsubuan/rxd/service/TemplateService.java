@@ -2,6 +2,7 @@ package com.tsubuan.rxd.service;
 
 import java.util.List;
 
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 
 import com.tsubuan.rxd.exception.NotFoundException;
@@ -21,7 +22,7 @@ public class TemplateService {
   private final StationService stationService;
 
   public List<Template> getAll() {
-    return templateRepository.findAll();
+    return templateRepository.findAll(Sort.by(Sort.Direction.ASC, "code"));
   }
 
   public Template getOne(Long id) {
@@ -30,8 +31,7 @@ public class TemplateService {
 
   @Transactional
   public Template save(TemplateForm form) {
-    Template template = toTemplate(form);
-    return templateRepository.save(template);
+    return templateRepository.save(toTemplate(form));
   }
 
   @Transactional
@@ -61,7 +61,7 @@ public class TemplateService {
   }
 
   private Template toTemplate(final TemplateForm form) {
-    Template template = new Template();
+    var template = new Template();
     template.setId(form.getId());
     template.setCode(form.getCode());
     template.setTitle(form.getTitle());

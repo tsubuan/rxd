@@ -3,6 +3,7 @@ package com.tsubuan.rxd.form;
 import java.io.Serial;
 import java.io.Serializable;
 import java.time.LocalDateTime;
+import java.util.List;
 
 import org.hibernate.validator.constraints.URL;
 
@@ -21,16 +22,10 @@ public class ProgramForm implements Serializable {
   private Long id;
 
   @NotBlank
-  @Size(max = 32)
-  @Pattern(regexp = "^[a-zA-Z0-9_]+$")
-  private String code;
-
-  @NotBlank
   @Size(max = 256)
   private String title;
 
-  @Size(max = 256)
-  private String artists;
+  private List<String> artists;
 
   @NotBlank
   @Size(max = 16)
@@ -45,6 +40,10 @@ public class ProgramForm implements Serializable {
 
   @URL
   @Size(max = 256)
+  private String url;
+
+  @URL
+  @Size(max = 256)
   private String artwork;
 
   @Size(max = 4096)
@@ -53,5 +52,9 @@ public class ProgramForm implements Serializable {
   @Size(max = 4096)
   private String info;
 
-  private Long radikoId;
+  private List<String> tags;
+
+  @Size(max = 32)
+  @Pattern(regexp = "^[a-zA-Z0-9_]+$")
+  private String code;
 }

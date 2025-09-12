@@ -1,24 +1,43 @@
 package com.tsubuan.rxd.service;
 
 import java.io.File;
+import java.text.Normalizer;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
+import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Objects;
+import java.util.Optional;
+import java.util.function.Function;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
+import org.jsoup.Jsoup;
+import org.springframework.data.domain.Sort;
+import org.springframework.http.MediaType;
+import org.springframework.http.RequestEntity;
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
+import org.springframework.web.client.RestTemplate;
+import org.springframework.web.util.UriTemplate;
 
+import com.tsubuan.rxd.config.AppProperties;
 import com.tsubuan.rxd.exception.NotFoundException;
 import com.tsubuan.rxd.form.ProgramForm;
 import com.tsubuan.rxd.model.Channel;
 import com.tsubuan.rxd.model.JobInfo;
 import com.tsubuan.rxd.model.Program;
-import com.tsubuan.rxd.model.Radiko;
+import com.tsubuan.rxd.model.Station;
+import com.tsubuan.rxd.model.Template;
+import com.tsubuan.rxd.radiko.RadikoProgram;
+import com.tsubuan.rxd.radiko.RadikoResponse;
+import com.tsubuan.rxd.radiko.RadikoTag;
+import com.tsubuan.rxd.repository.AreaRepository;
 import com.tsubuan.rxd.repository.ChannelRepository;
 import com.tsubuan.rxd.repository.ProgramRepository;
-import com.tsubuan.rxd.repository.RadikoRepository;
+import com.tsubuan.rxd.specification.ProgramSpecification;
 
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
@@ -28,56 +47,38 @@ import lombok.extern.slf4j.Slf4j;
 @Service
 @RequiredArgsConstructor
 public class ProgramService {
+  private static final DateTimeFormatter DATE_TIME_FORMATTER = DateTimeFormatter.ofPattern("yyyyMMddHHmmss");
+  private static final DateTimeFormatter DATE_FORMATTER = DateTimeFormatter.ofPattern("yyyyMMdd");
+
+  private final AppProperties appProperties;
+
   private final ProgramRepository programRepository;
-  private final ChannelRepository channelRepository;
-  private final RadikoRepository radikoRepository;
+  private final AreaRepository areaRepository;
+  private final ArtistService artistService;
   private final StationService stationService;
+  private final TemplateService templateService;
+  private final ChannelRepository channelRepository;
   private final MediaService mediaService;
+  private final ProgramSpecification programSpecification;
 
-  private static final DateTimeFormatter DATE_TIME_FORMATTER = DateTimeFormatter.ofPattern("yyyyMMddHHmm");
-
-  public List<Program> getAll() {
-    return programRepository.findAll().stream().sorted(Comparator.comparing(Program::getDateTime)).toList();
+  public List<Program> findAll(Optional<String> from, Optional<String> to, Optional<String> stationCode, Optional<String> keyword) {
+    return programRepository.findAll(programSpecification.buildFindAllSpecification(from, to, stationCode, keyword), Sort.by(Sort.Direction.ASC, "dateTime"));
   }
 
-  public List<Program> getAllOfToday() {
-    return programRepository.findByRadioDate(LocalDateTime.now().minusHours(5).toLocalDate()).stream()
-      .sorted(Comparator.comparing(Program::getDateTime)).toList();
+  public List<Program> findByRadioDate(String from, String to) {
+    LocalDate start = LocalDate.parse(from, DATE_FORMATTER);
+    LocalDate end = LocalDate.parse(to, DATE_FORMATTER);
+    return programRepository.findByRadioDateBetweenOrderByDateTime(start, end);
   }
+
   public Program getOne(Long id) {
-    return programRepository.findById(id).orElseThrow();
+    return programRepository.findById(id).orElseThrow(() -> new NotFoundException("No Programs exists: " + id));
   }
 
-  public List<Program> getDownloadedPrograms(LocalDate fromDate) {
-    return programRepository.findByRadioDateGreaterThanAndLengthGreaterThanOrderByDateTime(fromDate, 0L);
-  }
-  
-  @Transactional
-  public Program save(ProgramForm form) {
-    Program program = toProgram(form);
-    return programRepository.save(program);
-  }
-
-  @Transactional
-  public Program save(Program program) {
-    return programRepository.save(program);
-  }
-
-  @Transactional
-  public Program update(ProgramForm form, Long id) {
-    return programRepository.findById(id).map(program -> {
-      program.setCode(form.getCode());
-      program.setTitle(form.getTitle());
-      program.setArtists(form.getArtists());
-      program.setArtwork(form.getArtwork());
-      program.setDateTime(form.getDateTime());
-      program.setDuration(form.getDuration());
-      program.setRadioDate(form.getDateTime().minusHours(5L).toLocalDate());
-      program.setDescription(form.getDescription());
-      program.setInfo(form.getInfo());
-      program.setStation(stationService.getByCode(form.getStationCode()));
-      return programRepository.save(program);
-    }).orElseThrow(() -> new NotFoundException("No programs exists: " + id));
+  public int fetchProgram(String date) {
+    return areaRepository.findByChecked(true).stream()
+        .mapToInt(area -> fetchRadiko(date, area.getCode()))
+        .sum();
   }
 
   @Transactional
@@ -85,8 +86,54 @@ public class ProgramService {
     programRepository.deleteById(id);
   }
 
+  @Transactional
+  public int fetchRadiko(String date, String area) {
+    List<Program> programs = fetchPrograms(date, area);
+    for (Program program : programs) {
+      programRepository.save(program);
+    }
+    return programs.size();
+  }
+
+  @Transactional
+  public Program updateProgram(ProgramForm form, Long id) {
+    return programRepository.findById(id).map(program -> {
+      program.setTitle(form.getTitle());
+      program.setArtists(form.getArtists());
+      program.setDateTime(form.getDateTime());
+      program.setDuration(form.getDuration());
+      program.setArtwork(form.getArtwork());
+      program.setDescription(form.getDescription());
+      program.setInfo(form.getInfo());
+      program.setTags(form.getTags());
+      program.setStation(stationService.getByCode(form.getStationCode()));
+      return programRepository.save(program);
+    }).orElseThrow(() -> new NotFoundException("No programs exists: " + id));
+  }
+
+  @Transactional
+  public Program updateProgramCode(final Long id, String code) {
+    return programRepository.findById(id).map(program -> {
+      program.setCode(code);
+      return programRepository.save(program);
+    }).orElseThrow(() -> new NotFoundException("No programs exists: " + id));
+  }
+
+  public Template createTemplateFromProgram(final Long id) {
+    return programRepository.findById(id).map(program -> Template.builder()
+        .code("")
+        .title(program.getTitle())
+        .artists(program.getArtists())
+        .station(program.getStation())
+        .artwork(program.getArtwork())
+        .startTime(program.getDateTime().toLocalTime())
+        .dayOfWeek(program.getDateTime().getDayOfWeek())
+        .autoImport(false)
+        .build()).orElseThrow(() -> new NotFoundException("No programs exists: " + id));
+  }
+
   public List<JobInfo> getProgramsForDownload() {
-    return programRepository.findByLength(0L).stream()
+    return programRepository.findByContentLength(0L).stream()
       .filter(this::isDownloadable)
       .map(this::toJobInfo)
       .toList();
@@ -94,49 +141,139 @@ public class ProgramService {
 
   public JobInfo getScheduled(String code, String datetime) {
     return programRepository.findByCodeAndDateTime(code, LocalDateTime.parse(datetime, DATE_TIME_FORMATTER)).stream()
-      .filter(p -> p.getLength() == 0L)
+      .filter(p -> p.getContentLength() == 0L)
       .map(this::toJobInfo)
       .findFirst()
       .orElse(null);
   }
 
   @Transactional
-  public List<Program> scanDownloaded(String code) {
+  public long scanDownloaded(String code) {
     Channel channel = channelRepository.findByCode(code).orElseThrow();
-    return programRepository.findByLength(0L).stream()
+    return programRepository.findByContentLength(0L).stream()
       .map(program -> {
         File mediaFile = mediaService.getMediaFile(channel, program);
         if (mediaFile.canRead()) {
-          program.setLength(mediaFile.length());
+          program.setContentLength(mediaFile.length());
           return programRepository.save(program);
         }
         return null;
       })
       .filter(Objects::nonNull)
-      .toList();
+      .count();
   }
 
-  private Program toProgram(final ProgramForm form) {
-    Radiko radiko = radikoRepository.findById(form.getRadikoId()).orElse(null);
-    return Program.builder()
-      .id(form.getId())
-      .code(form.getCode())
-      .title(form.getTitle())
-      .artists(form.getArtists())
-      .artwork(form.getArtwork())
-      .dateTime(form.getDateTime())
-      .duration(form.getDuration())
-      .radioDate(form.getDateTime().minusHours(5L).toLocalDate())
-      .description(form.getDescription())
-      .info(form.getInfo())
-      .radiko(radiko)
-      .station(stationService.getByCode(form.getStationCode()))
-      .length(0L)
-      .build();
+  @Transactional
+  public void updateTemplateCode(Template template) {
+    LocalDate fromDate = LocalDateTime.now().minusHours(5L).minusDays(7L).toLocalDate();
+    programRepository.findByRadioDateGreaterThan(fromDate).stream()
+      .filter(p -> matches(p, template))
+      .forEach(p -> {
+        p.setTemplateCode(template.getCode());
+        if (p.getCode() == null) {
+          p.setCode(template.getCode());
+        }
+        programRepository.save(p);
+      });
+  }
+
+  public List<LocalDate> getFetchedDates() {
+    LocalDate startDate = LocalDateTime.now().minusHours(5L).minusDays(7L).toLocalDate();
+    LocalDate endDate = LocalDateTime.now().minusHours(5L).plusDays(6L).toLocalDate();
+    return programRepository.findFetchedDateBetween(startDate, endDate);
+  }
+
+  private List<Program> fetchPrograms(String date, String area) {
+    var uriTemplate = new UriTemplate(appProperties.getApiUrl() + "/program/date/{date}/{area}.xml");
+    var uri = uriTemplate.expand(date, area);
+    var requestEntity = RequestEntity.get(uri).accept(MediaType.APPLICATION_XML).build();
+    var restTemplate = new RestTemplate();
+    ResponseEntity<RadikoResponse> response = restTemplate.exchange(requestEntity, RadikoResponse.class);
+    if (response.getStatusCode().is2xxSuccessful()) {
+      RadikoResponse radikoResponse = response.getBody();
+      if (radikoResponse != null) {
+        return radikoResponse.getStations().stream()
+          .map(station -> {
+            return station.getRadikoPrograms().getPrograms().stream()
+              .filter(this::containsFeaturedArtists)
+              .map(radiko -> toProgram(radiko, stationService.getByCode(station.getId())))
+              ;
+          })
+          .flatMap(Function.identity())
+          .sorted(Comparator.comparing(Program::getDateTime))
+          .toList();
+      }
+    }
+    return Collections.emptyList();
+  }
+
+  private boolean matches(Program program, Template template) {
+    return template.getStation().getCode().equals(program.getStation().getCode())
+      && program.getTitle().contains(template.getTitle())
+      && (template.getArtists().isEmpty() || template.getArtists().stream().anyMatch(name -> program.getArtists().contains(name)))
+      && (template.getDayOfWeek() == null || template.getDayOfWeek().equals(program.getDateTime().getDayOfWeek()))
+      && (template.getStartTime() == null || template.getStartTime().equals(program.getDateTime().toLocalTime()))
+      ;
+  }
+
+  private Program toProgram(final RadikoProgram radiko, Station station) {
+    var fromDateTime = LocalDateTime.parse(radiko.getFt(), DATE_TIME_FORMATTER);
+    var templates = templateService.getAutoImportable();
+    var performers = normalize(radiko.getPfm());
+    Program program = programRepository.findByProgId(radiko.getId()).orElseGet(Program::new);
+    program.setProgId(radiko.getId());
+    program.setStation(station);
+    program.setTitle(normalize(radiko.getTitle()));
+    program.setPerformers(performers);
+    program.setArtwork(radiko.getImg());
+    program.setDateTime(fromDateTime);
+    program.setRadioDate(fromDateTime.minusHours(5L).toLocalDate());
+    program.setDuration(Integer.parseInt(radiko.getDur()) / 60);
+    program.setUrl(radiko.getUrl());
+    program.setDescription(stripHtml(radiko.getDesc()));
+    program.setInfo(stripHtml(radiko.getInfo()));
+    program.setArtists(artistService.getFeaturedArtists(performers));
+    program.setTags(radiko.getTags().stream().map(RadikoTag::getName).toList());
+
+    String templateCode = matchTemplate(program, templates);
+    program.setTemplateCode(templateCode);
+    if (program.getCode() == null) {
+      program.setCode(templateCode);
+    }
+
+    if (program.getArtists().isEmpty()) {
+      program.setArtists(artistService.getFeaturedArtists(program.getDescription() + program.getInfo()));
+    }
+
+    return program;
+  }
+
+  private String matchTemplate(Program program, List<Template> templates) {
+    return templates.stream()
+      .filter(template -> matches(program, template))
+      .map(Template::getCode)
+      .findFirst()
+      .orElse(null);
+  }
+
+  private boolean containsFeaturedArtists(final RadikoProgram program) {
+    String contents = Stream.of(program.getTitle(), program.getPfm(), program.getDesc(), program.getInfo())
+        .map(this::normalize)
+        .collect(Collectors.joining("\n"));
+    return artistService.getArtistsPattern().matcher(contents).find();
+  }
+
+  private String normalize(final String src) {
+    return Normalizer.normalize(src, Normalizer.Form.NFKC).replace("’", "'").replace("~", "～");
+  }
+
+  private String stripHtml(final String src) {
+    return normalize(Jsoup.parse(src).text());
   }
 
   private boolean isDownloadable(Program program) {
-    return LocalDateTime.now().isAfter(program.getDateTime().plusMinutes(program.getDuration()));
+    return program.getCode() != null
+      && LocalDateTime.now().isAfter(program.getDateTime().plusMinutes(program.getDuration()));
   }
 
   private JobInfo toJobInfo(Program program) {

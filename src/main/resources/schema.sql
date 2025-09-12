@@ -27,7 +27,7 @@ CREATE TABLE stations (
 
 DROP TABLE IF EXISTS artists;
 CREATE TABLE artists (
-    id BIGINT not null AUTO_INCREMENT PRIMARY KEY,
+    id BIGINT NOT NULL AUTO_INCREMENT PRIMARY KEY,
     name VARCHAR(128) NOT NULL,
     unit_id BIGINT,
     need_fix BOOLEAN NOT NULL,
@@ -47,25 +47,6 @@ CREATE TABLE units (
 DROP TABLE IF EXISTS programs;
 CREATE TABLE programs (
     id BIGINT not null AUTO_INCREMENT PRIMARY KEY,
-    code VARCHAR(32),
-    title VARCHAR(256) NOT NULL,
-    artists VARCHAR(256),
-    station_code VARCHAR(32) NOT NULL,
-    radio_date DATE NOT NULL,
-    date_time DATETIME NOT NULL,
-    duration INTEGER NOT NULL,
-    artwork VARCHAR(256),
-    description TEXT,
-    info TEXT,
-    radiko_id BIGINT,
-    template_id BIGINT,
-    length INT NOT NULL DEFAULT 0,
-    UNIQUE code_date_time_index (code, date_time)
-) ENGINE=INNODB;
-
-DROP TABLE IF EXISTS radikos;
-CREATE TABLE radikos (
-    id BIGINT not null AUTO_INCREMENT PRIMARY KEY,
     prog_id VARCHAR(16) NOT NULL DEFAULT '0',
     title VARCHAR(256) NOT NULL,
     performers VARCHAR(256),
@@ -78,7 +59,10 @@ CREATE TABLE radikos (
     artwork VARCHAR(256),
     description TEXT,
     info TEXT,
-    tags VARCHAR(1024)
+    tags VARCHAR(1024),
+    code VARCHAR(32),
+    template_code VARCHAR(32),
+    content_length INTEGER NOT NULL DEFAULT 0
 ) ENGINE=INNODB;
 
 DROP TABLE IF EXISTS channels;

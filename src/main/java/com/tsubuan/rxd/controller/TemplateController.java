@@ -14,6 +14,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.tsubuan.rxd.form.TemplateForm;
 import com.tsubuan.rxd.model.Template;
+import com.tsubuan.rxd.service.ProgramService;
 import com.tsubuan.rxd.service.TemplateService;
 
 import jakarta.validation.Valid;
@@ -24,6 +25,7 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor
 public class TemplateController {
   private final TemplateService templateService;
+  private final ProgramService programService;
 
   @GetMapping("/template")
   public @ResponseBody List<Template> getAll() {
@@ -37,12 +39,16 @@ public class TemplateController {
 
   @PostMapping("/template")
   public Template newTemplate(@RequestBody @Valid TemplateForm form) {
-    return templateService.save(form);
+    var template = templateService.save(form);
+    programService.updateTemplateCode(template);
+    return template;
   }
 
   @PutMapping("/template/{id}")
   public Template updateTemplate(@RequestBody @Valid TemplateForm form, @PathVariable Long id) {
-    return templateService.update(form, id);
+    var template = templateService.update(form, id);
+    programService.updateTemplateCode(template);
+    return template;
   }
 
   @DeleteMapping("/template/{id}")

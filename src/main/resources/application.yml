@@ -2,13 +2,13 @@ spring:
   application:
     name: rxd
   datasource:
-    url: jdbc:mysql://localhost:3306/radiko
-    username: radiko
-    password: secret
+    url: ${DATASOURCE_URL:jdbc:mysql://localhost:3306/rxd}
+    username: ${DATASOURCE_USER:radiko}
+    password: ${DATASOURCE_PASS:secret}
     driver-class-name: com.mysql.cj.jdbc.Driver
   sql:
     init:
-      mode: never
+      mode: ${SQL_INIT_MODE:never}
   jpa:
     show-sql: true
     open-in-view: true
@@ -23,7 +23,7 @@ server:
   port: 8080
 rxd:
   api-url: https://radiko.jp/v3
-  contents-dir: /opt/media0/radio
-  contents-prefix: https://tsubuan.com/radio/contents/
+  contents-dir: ${CONTENTS_DIR:/opt/media0/radio}
+  contents-prefix: ${CONTENTS_PREFIX:https://tsubuan.com/radio/contents/}
   feed-period: 14
-  
+

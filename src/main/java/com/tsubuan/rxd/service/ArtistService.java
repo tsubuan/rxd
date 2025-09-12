@@ -29,8 +29,8 @@ public class ArtistService {
 
   public List<Artist> getAll() {
     return artistRepository.findAll(
-      Sort.by(Sort.Direction.ASC, "sortOrder")
-      .and(Sort.by(Sort.Direction.ASC, "unitId"))
+      Sort.by(Sort.Direction.ASC, "unitId")
+      .and(Sort.by(Sort.Direction.ASC, "sortOrder"))
       .and(Sort.by(Sort.Direction.ASC, "id"))
       );
   }

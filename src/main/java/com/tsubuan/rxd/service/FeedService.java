@@ -8,6 +8,7 @@ import java.time.ZonedDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.Objects;
+import java.util.stream.Collectors;
 
 import org.springframework.stereotype.Service;
 
@@ -57,7 +58,7 @@ public class FeedService {
 
   private List<FeedItem> createItems(final Channel channel) {
     LocalDate feedFrom = LocalDate.now().minusDays(appProperties.getFeedPeriod());
-    return programRepository.findByRadioDateGreaterThanAndLengthGreaterThanOrderByDateTime(feedFrom, 0L).stream()
+    return programRepository.findByRadioDateGreaterThanAndContentLengthGreaterThanOrderByDateTime(feedFrom, 0L).stream()
       .map(program -> {
         File mediaFile = mediaService.getMediaFile(channel, program);
         if (mediaFile.canRead()) {
@@ -67,7 +68,7 @@ public class FeedService {
           Enclosure enclosure = new Enclosure(url, mediaFile.length(), "audio/x-m4a");
           return FeedItem.builder()
             .title(DateTimeFormatter.ISO_DATE.format(program.getRadioDate()) + " " + program.getTitle())
-            .author(program.getArtists())
+            .author(program.getArtists().stream().collect(Collectors.joining(" ")))
             .pubDate(pubDate)
             .guid(url)
             .duration(duration(program.getDuration()))

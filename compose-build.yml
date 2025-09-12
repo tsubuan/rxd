@@ -1,0 +1,31 @@
+services:
+  mysql:
+    image: 'mysql:8.4.5'
+    container_name: mysql-container
+    environment:
+      - 'MYSQL_DATABASE=rxd'
+      - 'MYSQL_PASSWORD=secret'
+      - 'MYSQL_ROOT_PASSWORD=verysecret'
+      - 'MYSQL_USER=radiko'
+    ports:
+      - '3306:3306'
+    volumes:
+      - mysql-data:/var/lib/mysql
+
+  spring-boot-app:
+    build: .
+    container_name: spring-boot-container
+    environment:
+      - 'SPRING_DATASOURCE_URL=jdbc:mysql://mysql:3306/rxd'
+      - 'SPRING_DATASOURCE_USERNAME=radiko'
+      - 'SPRING_DATASOURCE_PASSWORD=secret'
+    ports:
+      - '8080:8080'
+    volumes:
+      - /opt/media0/radio:/opt/media0/radio
+    depends_on:
+      - mysql
+
+volumes:
+  mysql-data:
+    driver: local
