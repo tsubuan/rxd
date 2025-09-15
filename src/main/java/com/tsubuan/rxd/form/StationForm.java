@@ -3,6 +3,8 @@ package com.tsubuan.rxd.form;
 import java.io.Serial;
 import java.io.Serializable;
 
+import jakarta.validation.constraints.Max;
+import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
@@ -25,4 +27,7 @@ public class StationForm implements Serializable {
   private String stationName;
 
   private Long areaId;
+
+  @NotBlank @Min(0) @Max(5)
+  private Integer rating;
 }

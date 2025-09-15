@@ -32,4 +32,6 @@ public class Station implements Serializable {
   private String link;
 
   private Integer areaId;
+
+  private Integer rating;
 }

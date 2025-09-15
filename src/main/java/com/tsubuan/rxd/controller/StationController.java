@@ -14,6 +14,8 @@ import java.util.List;
 
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PutMapping;
+
 
 @RestController
 @RequestMapping(path = "/api")
@@ -39,5 +41,10 @@ public class StationController {
   @GetMapping("/station/options")
   public List<SelectOption> getSelectOptions() {
     return stationService.getStationOptions();
+  }
+
+  @PutMapping("/station/{id}/{rating:[0-5]}")
+  public void updateRating(@PathVariable Long id, @PathVariable Integer rating) {
+    stationService.updateRating(id, rating);
   }
 }
