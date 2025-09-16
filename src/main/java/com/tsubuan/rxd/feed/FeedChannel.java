@@ -24,7 +24,7 @@ public class FeedChannel {
   private String link;
 
   @JacksonXmlProperty(localName = "itunes:category")
-  private String category;
+  private ItunesCategory category;
 
   @JacksonXmlProperty(localName = "itunes:explicit")
   private String explicit;
@@ -33,7 +33,7 @@ public class FeedChannel {
   private String type;
 
   @JacksonXmlProperty(localName = "itunes:image")
-  private String image;
+  private ItunesImage image;
   
   @JacksonXmlElementWrapper(useWrapping = false)
   private List<FeedItem> item;

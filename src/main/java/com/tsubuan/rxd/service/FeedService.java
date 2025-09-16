@@ -17,6 +17,8 @@ import com.tsubuan.rxd.feed.Enclosure;
 import com.tsubuan.rxd.feed.FeedChannel;
 import com.tsubuan.rxd.feed.FeedItem;
 import com.tsubuan.rxd.feed.FeedRss;
+import com.tsubuan.rxd.feed.ItunesCategory;
+import com.tsubuan.rxd.feed.ItunesImage;
 import com.tsubuan.rxd.model.Channel;
 import com.tsubuan.rxd.repository.ChannelRepository;
 import com.tsubuan.rxd.repository.ProgramRepository;
@@ -48,10 +50,10 @@ public class FeedService {
       .title(channel.getTitle())
       .language("ja")
       .descrition(channel.getDescription())
-      .category("Hobbies")
+      .category(new ItunesCategory("Talk"))
       .explicit("false")
       .type("serial")
-      .image(channel.getArtwork())
+      .image(new ItunesImage(channel.getArtwork()))
       .item(createItems(channel))
       .build();
   }
