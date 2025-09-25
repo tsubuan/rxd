@@ -28,4 +28,6 @@ public interface ProgramRepository extends JpaRepository<Program, Long>, JpaSpec
 
   @Query("SELECT DISTINCT p.radioDate FROM Program p WHERE p.radioDate BETWEEN :startDate AND :endDate ORDER BY p.radioDate")
   List<LocalDate> findFetchedDateBetween(LocalDate startDate, LocalDate endDate);
+
+  Optional<Program> findByStationIdAndDateTime(Long stationId, LocalDateTime dateTime);
 }

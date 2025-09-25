@@ -7,12 +7,15 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.tsubuan.rxd.form.ProgramForm;
 import com.tsubuan.rxd.model.Program;
+import com.tsubuan.rxd.model.SearchFilter;
 import com.tsubuan.rxd.model.Template;
 import com.tsubuan.rxd.service.ProgramService;
 
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.Optional;
 
@@ -56,5 +59,15 @@ public class ProgramController {
   @GetMapping("/program/template/{id}")
   public @ResponseBody Template createTemplate(@PathVariable Long id) {
     return programService.createTemplateFromProgram(id);
+  }
+
+  @GetMapping("/program/search")
+  public @ResponseBody List<Program> search(@RequestParam("kw") String keyword, @RequestParam(value = "filter", defaultValue = "ALL") SearchFilter filter) {
+    return programService.searchPrograms(keyword, filter.getValue());
+  }
+
+  @GetMapping("/program/station/datetime/{code}/{datetime:[0-9]{14}}")
+  public @ResponseBody Program getProgramByStationAndDateTime(@PathVariable String code, @PathVariable String datetime) {
+    return programService.fetchProgram(code, LocalDateTime.parse(datetime, DateTimeFormatter.ofPattern("yyyyMMddHHmmss")));
   }
 }

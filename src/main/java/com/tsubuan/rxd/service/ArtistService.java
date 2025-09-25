@@ -97,7 +97,7 @@ public class ArtistService {
         .toList();
       var featuredUnits = unitRepository.findAll().stream()
         .filter(unit -> performers.contains(unit.getName()))
-        .filter(unit -> !featuredArtists.stream().map(Artist::getUnit).anyMatch(u -> unit.equals(u)))
+        .filter(unit -> !featuredArtists.stream().map(Artist::getUnit).anyMatch(u -> unit.getId().equals(u.getId())))
         .map(Unit::getName)
         .toList();
       return Stream.concat(featuredArtists.stream().map(Artist::getName), featuredUnits.stream()).toList();

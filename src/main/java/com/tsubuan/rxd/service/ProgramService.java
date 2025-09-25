@@ -2,6 +2,7 @@ package com.tsubuan.rxd.service;
 
 import java.io.File;
 import java.text.Normalizer;
+import java.time.Duration;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
@@ -16,11 +17,13 @@ import java.util.stream.Stream;
 
 import org.jsoup.Jsoup;
 import org.springframework.data.domain.Sort;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.http.RequestEntity;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestTemplate;
+import org.springframework.web.util.UriComponentsBuilder;
 import org.springframework.web.util.UriTemplate;
 
 import com.tsubuan.rxd.config.AppProperties;
@@ -33,6 +36,8 @@ import com.tsubuan.rxd.model.Station;
 import com.tsubuan.rxd.model.Template;
 import com.tsubuan.rxd.radiko.RadikoProgram;
 import com.tsubuan.rxd.radiko.RadikoResponse;
+import com.tsubuan.rxd.radiko.RadikoSearchData;
+import com.tsubuan.rxd.radiko.RadikoSearchResponse;
 import com.tsubuan.rxd.radiko.RadikoTag;
 import com.tsubuan.rxd.repository.AreaRepository;
 import com.tsubuan.rxd.repository.ChannelRepository;
@@ -48,7 +53,6 @@ import lombok.extern.slf4j.Slf4j;
 @RequiredArgsConstructor
 public class ProgramService {
   private static final DateTimeFormatter DATE_TIME_FORMATTER = DateTimeFormatter.ofPattern("yyyyMMddHHmmss");
-  private static final DateTimeFormatter DATE_FORMATTER = DateTimeFormatter.ofPattern("yyyyMMdd");
 
   private final AppProperties appProperties;
 
@@ -66,8 +70,8 @@ public class ProgramService {
   }
 
   public List<Program> findByRadioDate(String from, String to) {
-    LocalDate start = LocalDate.parse(from, DATE_FORMATTER);
-    LocalDate end = LocalDate.parse(to, DATE_FORMATTER);
+    LocalDate start = LocalDate.parse(from, DateTimeFormatter.BASIC_ISO_DATE);
+    LocalDate end = LocalDate.parse(to, DateTimeFormatter.BASIC_ISO_DATE);
     return programRepository.findByRadioDateBetweenOrderByDateTime(start, end);
   }
 
@@ -207,6 +211,56 @@ public class ProgramService {
     return Collections.emptyList();
   }
 
+  public Program fetchProgram(String stationCode, LocalDateTime dateTime) {
+    String radioDate = dateTime.minusHours(5L).toLocalDate().format(DateTimeFormatter.BASIC_ISO_DATE);
+    var uriTemplate = new UriTemplate(appProperties.getApiUrl() + "/program/station/date/{date}/{stationCode}.xml");
+    var uri = uriTemplate.expand(radioDate, stationCode);
+    var requestEntity = RequestEntity.get(uri).accept(MediaType.APPLICATION_XML).build();
+    var restTemplate = new RestTemplate();
+    ResponseEntity<RadikoResponse> response = restTemplate.exchange(requestEntity, RadikoResponse.class);
+    if (response.getStatusCode().is2xxSuccessful()) {
+      RadikoResponse radikoResponse = response.getBody();
+      if (radikoResponse != null) {
+        Station station = stationService.getByCode(stationCode);
+        String fromTime = dateTime.format(DATE_TIME_FORMATTER);
+        return radikoResponse.getStations().getFirst().getRadikoPrograms().getPrograms().stream()
+          .filter(radiko -> radiko.getFt().equals(fromTime))
+          .map(radiko -> toProgram(radiko, station))
+          .findFirst()
+          .orElse(null);
+      }
+    }
+    return null;
+  }
+
+  public List<Program> searchPrograms(String keyword, String filter) {
+    var uriComponents = UriComponentsBuilder.fromUriString(appProperties.getApiUrl() + "/api/program/search")
+        .queryParam("key", keyword)
+        .queryParam("filter", filter)
+        .encode()
+        .build();
+    var headers = new HttpHeaders();
+    headers.set("X-Radiko-App", "pc_html5");
+    headers.set("X-Radiko-App-Version", "0.0.1");
+    headers.set("X-Radiko-User", "dummy_user");
+    headers.set("X-Radiko-Device", "pc");
+    var requestEntity = RequestEntity.get(uriComponents.toUri())
+      .accept(MediaType.APPLICATION_JSON)
+      .headers(headers)
+      .build();
+    var response = new RestTemplate().exchange(requestEntity, RadikoSearchResponse.class);
+    if (response.getStatusCode().is2xxSuccessful()) {
+      RadikoSearchResponse radikoResponse = response.getBody();
+      if (radikoResponse != null) {
+        return radikoResponse.getData().stream()
+          .map(this::toProgram)
+          .sorted(Comparator.comparing(Program::getDateTime))
+          .toList();
+      }
+    }
+    return Collections.emptyList();
+  }
+
   private boolean matches(Program program, Template template) {
     return template.getStation().getCode().equals(program.getStation().getCode())
       && program.getTitle().contains(template.getTitle())
@@ -241,6 +295,29 @@ public class ProgramService {
       program.setCode(templateCode);
     }
 
+    if (program.getArtists().isEmpty()) {
+      program.setArtists(artistService.getFeaturedArtists(program.getDescription() + program.getInfo()));
+    }
+
+    return program;
+  }
+
+  private Program toProgram(final RadikoSearchData radiko) {
+    var performers = normalize(radiko.getPerformer());
+    Station station = stationService.getByCode(radiko.getStationId());
+    Program program = programRepository.findByStationIdAndDateTime(station.getId(), radiko.getStartTime()).orElseGet(Program::new);
+    program.setStation(station);
+    program.setTitle(normalize(radiko.getTitle()));
+    program.setPerformers(performers);
+    program.setArtwork(radiko.getImg());
+    program.setDateTime(radiko.getStartTime());
+    program.setRadioDate(radiko.getStartTime().minusHours(5L).toLocalDate());
+    program.setDuration((int) Duration.between(radiko.getStartTime(), radiko.getEndTime()).toMinutes());
+    program.setUrl(radiko.getProgramUrl());
+    program.setDescription(stripHtml(radiko.getDescription()));
+    program.setInfo(stripHtml(radiko.getInfo()));
+    program.setArtists(artistService.getFeaturedArtists(performers));
+    program.setTags(Collections.emptyList());
     if (program.getArtists().isEmpty()) {
       program.setArtists(artistService.getFeaturedArtists(program.getDescription() + program.getInfo()));
     }

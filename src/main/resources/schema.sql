@@ -22,7 +22,8 @@ CREATE TABLE stations (
     logo VARCHAR(128),
     banner VARCHAR(128),
     area_id TINYINT NOT NULL,
-    link VARCHAR(128)
+    link VARCHAR(128),
+    rating TINYINT NOT NULL DEFAULT 0
 ) ENGINE=INNODB;
 
 DROP TABLE IF EXISTS artists;
