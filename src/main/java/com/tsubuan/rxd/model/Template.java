@@ -42,6 +42,8 @@ public class Template implements Serializable {
 
   private String title;
 
+  private String titlePattern;
+
   @Convert(converter = StringListConverter.class)
   private List<String> artists;
 
@@ -56,7 +58,7 @@ public class Template implements Serializable {
   }
 
   @JsonProperty
-  public String statiionName() {
+  public String stationName() {
     return station.getName();
   }
 

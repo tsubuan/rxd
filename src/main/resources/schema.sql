@@ -81,6 +81,7 @@ CREATE TABLE templates (
     id BIGINT NOT NULL AUTO_INCREMENT PRIMARY KEY,
     code VARCHAR(32) UNIQUE,
     title VARCHAR(256) NOT NULL,
+    title_pattern VARCHAR(256) NOT NULL,
     artists VARCHAR(256),
     station_code VARCHAR(32) NOT NULL,
     artwork VARCHAR(256),

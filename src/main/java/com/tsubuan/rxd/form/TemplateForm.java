@@ -30,6 +30,10 @@ public class TemplateForm implements Serializable {
   @Size(max = 256)
   private String title;
 
+  @NotBlank
+  @Size(max = 256)
+  private String titlePattern;
+
   private List<@NotBlank @Pattern(regexp = "^[^,]+$") String> artists;
 
   @NotBlank

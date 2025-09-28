@@ -12,6 +12,7 @@ import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.function.Function;
+import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
@@ -187,6 +188,18 @@ public class ProgramService {
     return programRepository.findFetchedDateBetween(startDate, endDate);
   }
 
+  @Transactional
+  public void importSingleProgram(String stationCode, LocalDateTime dateTime) {
+    Program program = fetchProgram(stationCode, dateTime);
+    if (program == null) {
+      throw new NotFoundException("No program found for " + stationCode + " at " + dateTime);
+    }
+    if (program.getId() != null) {
+      throw new IllegalStateException("Program already exists: " + program.getId());
+    }
+    programRepository.save(program);
+  }
+
   private List<Program> fetchPrograms(String date, String area) {
     var uriTemplate = new UriTemplate(appProperties.getApiUrl() + "/program/date/{date}/{area}.xml");
     var uri = uriTemplate.expand(date, area);
@@ -211,7 +224,7 @@ public class ProgramService {
     return Collections.emptyList();
   }
 
-  public Program fetchProgram(String stationCode, LocalDateTime dateTime) {
+  private Program fetchProgram(String stationCode, LocalDateTime dateTime) {
     String radioDate = dateTime.minusHours(5L).toLocalDate().format(DateTimeFormatter.BASIC_ISO_DATE);
     var uriTemplate = new UriTemplate(appProperties.getApiUrl() + "/program/station/date/{date}/{stationCode}.xml");
     var uri = uriTemplate.expand(radioDate, stationCode);
@@ -263,7 +276,7 @@ public class ProgramService {
 
   private boolean matches(Program program, Template template) {
     return template.getStation().getCode().equals(program.getStation().getCode())
-      && program.getTitle().contains(template.getTitle())
+      && (template.getTitlePattern().isEmpty() || Pattern.compile(template.getTitlePattern()).matcher(program.getTitle()).find())
       && (template.getArtists().isEmpty() || template.getArtists().stream().anyMatch(name -> program.getArtists().contains(name)))
       && (template.getDayOfWeek() == null || template.getDayOfWeek().equals(program.getDateTime().getDayOfWeek()))
       && (template.getStartTime() == null || template.getStartTime().equals(program.getDateTime().toLocalTime()))
@@ -298,6 +311,10 @@ public class ProgramService {
     if (program.getArtists().isEmpty()) {
       program.setArtists(artistService.getFeaturedArtists(program.getDescription() + program.getInfo()));
     }
+    if (program.getArtists().isEmpty()) {
+      program.setArtists(Stream.of(performers.split("[、,]")).map(String::trim).filter(s -> !s.isEmpty()).toList());
+    }
+
 
     return program;
   }
@@ -320,6 +337,9 @@ public class ProgramService {
     program.setTags(Collections.emptyList());
     if (program.getArtists().isEmpty()) {
       program.setArtists(artistService.getFeaturedArtists(program.getDescription() + program.getInfo()));
+    }
+    if (program.getArtists().isEmpty()) {
+      program.setArtists(Stream.of(performers.split("[、,]")).map(String::trim).filter(s -> !s.isEmpty()).toList());
     }
 
     return program;

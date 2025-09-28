@@ -40,6 +40,7 @@ public class TemplateService {
       .map(template -> {
         template.setCode(form.getCode());
         template.setTitle(form.getTitle());
+        template.setTitlePattern(form.getTitlePattern());
         template.setArtists(form.getArtists());
         template.setArtwork(form.getArtwork());
         template.setStartTime(form.getStartTime());
@@ -65,6 +66,7 @@ public class TemplateService {
     template.setId(form.getId());
     template.setCode(form.getCode());
     template.setTitle(form.getTitle());
+    template.setTitlePattern(form.getTitlePattern());
     template.setArtists(form.getArtists());
     template.setArtwork(form.getArtwork());
     template.setStartTime(form.getStartTime());

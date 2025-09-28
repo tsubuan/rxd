@@ -22,6 +22,7 @@ import java.util.Optional;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 
@@ -66,8 +67,8 @@ public class ProgramController {
     return programService.searchPrograms(keyword, filter.getValue());
   }
 
-  @GetMapping("/program/station/datetime/{code}/{datetime:[0-9]{14}}")
-  public @ResponseBody Program getProgramByStationAndDateTime(@PathVariable String code, @PathVariable String datetime) {
-    return programService.fetchProgram(code, LocalDateTime.parse(datetime, DateTimeFormatter.ofPattern("yyyyMMddHHmmss")));
+  @PostMapping("/program/import/{code}/{datetime:[0-9]{14}}")
+  public void importProgram(@PathVariable String code, @PathVariable String datetime) {
+    programService.importSingleProgram(code, LocalDateTime.parse(datetime, DateTimeFormatter.ofPattern("yyyyMMddHHmmss")));
   }
 }
