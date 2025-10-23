@@ -54,6 +54,7 @@ import lombok.extern.slf4j.Slf4j;
 @RequiredArgsConstructor
 public class ProgramService {
   private static final DateTimeFormatter DATE_TIME_FORMATTER = DateTimeFormatter.ofPattern("yyyyMMddHHmmss");
+  private static final DateTimeFormatter JOB_DATETIME_FORMATTER = DateTimeFormatter.ofPattern("yyyyMMddHHmm");
 
   private final AppProperties appProperties;
 
@@ -144,8 +145,8 @@ public class ProgramService {
       .toList();
   }
 
-  public JobInfo getScheduled(String code, String datetime) {
-    return programRepository.findByCodeAndDateTime(code, LocalDateTime.parse(datetime, DATE_TIME_FORMATTER)).stream()
+  public JobInfo getScheduledPrograms(String stationCode, String datetime) {
+    return programRepository.findByStationCodeAndDateTime(stationCode, LocalDateTime.parse(datetime, JOB_DATETIME_FORMATTER)).stream()
       .filter(p -> p.getContentLength() == 0L)
       .map(this::toJobInfo)
       .findFirst()
@@ -315,7 +316,6 @@ public class ProgramService {
       program.setArtists(Stream.of(performers.split("[、,]")).map(String::trim).filter(s -> !s.isEmpty()).toList());
     }
 
-
     return program;
   }
 
@@ -370,10 +370,12 @@ public class ProgramService {
 
   private boolean isDownloadable(Program program) {
     return program.getCode() != null
+      && !appProperties.getRealtimeOnly().contains(program.getStation().getCode())
+      && program.getDateTime().isAfter(LocalDateTime.now().minusDays(7L))
       && LocalDateTime.now().isAfter(program.getDateTime().plusMinutes(program.getDuration()));
   }
 
   private JobInfo toJobInfo(Program program) {
-    return new JobInfo(program.getCode(), program.getStation().getCode(), program.getDateTime().format(DATE_TIME_FORMATTER), program.getDuration());
+    return new JobInfo(program.getCode(), program.getStation().getCode(), program.getDateTime().format(JOB_DATETIME_FORMATTER), program.getDuration());
   }
 }

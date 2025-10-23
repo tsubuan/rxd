@@ -31,9 +31,9 @@ public class ApiController {
     return programService.scanDownloaded(channel.orElse("radiko"));
   }
   
-  @GetMapping("/schedule/{code}/{datetime:[0-9]{14}}")
-  public @ResponseBody JobInfo getScheduled(@PathVariable String code, @PathVariable String datetime) {
-    return programService.getScheduled(code, datetime);
+  @GetMapping("/schedule/{stationCode}/{datetime:[0-9]{12}}")
+  public @ResponseBody JobInfo getScheduledPrograms(@PathVariable String stationCode, @PathVariable String datetime) {
+    return programService.getScheduledPrograms(stationCode, datetime);
   }
 
   @GetMapping("/fetch/{date:[0-9]{8}}")

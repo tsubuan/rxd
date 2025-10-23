@@ -73,7 +73,8 @@ CREATE TABLE channels (
     title VARCHAR(256) NOT NULL,
     artwork VARCHAR(256),
     description TEXT,
-    link VARCHAR(512)
+    link VARCHAR(512),
+    feed_period INTEGER NOT NULL DEFAULT 14
 ) ENGINE=INNODB;
 
 DROP TABLE IF EXISTS templates;

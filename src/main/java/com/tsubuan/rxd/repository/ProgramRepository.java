@@ -22,6 +22,9 @@ public interface ProgramRepository extends JpaRepository<Program, Long>, JpaSpec
 
   List<Program> findByCodeAndDateTime(String code, LocalDateTime dateTime);
 
+  @Query("SELECT p FROM Program p INNER JOIN FETCH p.station s WHERE s.code = :stationCode AND p.dateTime = :dateTime ORDER BY p.dateTime")
+  List<Program> findByStationCodeAndDateTime(String stationCode, LocalDateTime dateTime);
+
   List<Program> findByRadioDateGreaterThan(LocalDate radioDate);
 
   Optional<Program> findByProgId(String progId);

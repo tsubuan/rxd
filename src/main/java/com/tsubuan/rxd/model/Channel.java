@@ -32,4 +32,6 @@ public class Channel implements Serializable {
   private String description;
 
   private String link;
+
+  private int feedPeriod;
 }

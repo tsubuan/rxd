@@ -1,6 +1,7 @@
 package com.tsubuan.rxd.config;
 
 import java.io.File;
+import java.util.List;
 
 import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.stereotype.Component;
@@ -20,4 +21,6 @@ public class AppProperties {
   private String contentsPrefix;
 
   private Integer feedPeriod;
+
+  private List<String> realtimeOnly;
 }

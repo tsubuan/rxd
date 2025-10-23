@@ -59,7 +59,7 @@ public class FeedService {
   }
 
   private List<FeedItem> createItems(final Channel channel) {
-    LocalDate feedFrom = LocalDate.now().minusDays(appProperties.getFeedPeriod());
+    LocalDate feedFrom = LocalDate.now().minusDays(channel.getFeedPeriod());
     return programRepository.findByRadioDateGreaterThanAndContentLengthGreaterThanOrderByDateTime(feedFrom, 0L).stream()
       .map(program -> {
         File mediaFile = mediaService.getMediaFile(channel, program);
