@@ -1,11 +1,10 @@
-INSERT INTO `regions` (`id`,`code`,`name`) VALUES (1,'hokkaido-tohoku','北海道・東北');
-INSERT INTO `regions` (`id`,`code`,`name`) VALUES (2,'kanto','関東');
-INSERT INTO `regions` (`id`,`code`,`name`) VALUES (3,'hokuriku-koushinetsu','北陸・甲信越');
-INSERT INTO `regions` (`id`,`code`,`name`) VALUES (4,'chubu','中部');
-INSERT INTO `regions` (`id`,`code`,`name`) VALUES (5,'kinki','近畿');
-INSERT INTO `regions` (`id`,`code`,`name`) VALUES (6,'chugoku-shikoku','中国・四国');
-INSERT INTO `regions` (`id`,`code`,`name`) VALUES (7,'kyushu','九州');
-INSERT INTO `regions` (`id`,`code`,`name`) VALUES (8,'zenkoku','全国');
+INSERT INTO `regions` (`id`,`code`,`name`, `short_name`) VALUES (1,'hokkaido-tohoku','北海道・東北', '北東');
+INSERT INTO `regions` (`id`,`code`,`name`, `short_name`) VALUES (2,'kanto','関東', '関東');
+INSERT INTO `regions` (`id`,`code`,`name`, `short_name`) VALUES (3,'hokuriku-koushinetsu','北陸・甲信越', '北甲');
+INSERT INTO `regions` (`id`,`code`,`name`, `short_name`) VALUES (4,'chubu','中部', '中部');
+INSERT INTO `regions` (`id`,`code`,`name`, `short_name`) VALUES (5,'kinki','近畿', '近畿');
+INSERT INTO `regions` (`id`,`code`,`name`, `short_name`) VALUES (6,'chugoku-shikoku','中国・四国', '中四');
+INSERT INTO `regions` (`id`,`code`,`name`, `short_name`) VALUES (7,'kyushu','九州・沖縄', '九沖');
 INSERT INTO `areas` (`id`,`code`,`name`,`region_id`,`checked`) VALUES (1,'JP1','北海道',1,true);
 INSERT INTO `areas` (`id`,`code`,`name`,`region_id`,`checked`) VALUES (2,'JP2','青森県',1,false);
 INSERT INTO `areas` (`id`,`code`,`name`,`region_id`,`checked`) VALUES (3,'JP3','岩手県',1,false);
@@ -52,7 +51,7 @@ INSERT INTO `areas` (`id`,`code`,`name`,`region_id`,`checked`) VALUES (43,'JP43'
 INSERT INTO `areas` (`id`,`code`,`name`,`region_id`,`checked`) VALUES (44,'JP44','大分県',7,false);
 INSERT INTO `areas` (`id`,`code`,`name`,`region_id`,`checked`) VALUES (45,'JP45','宮崎県',7,false);
 INSERT INTO `areas` (`id`,`code`,`name`,`region_id`,`checked`) VALUES (46,'JP46','鹿児島県',7,false);
-INSERT INTO `areas` (`id`,`code`,`name`,`region_id`,`checked`) VALUES (47,'JP47','沖縄県',8,false);
+INSERT INTO `areas` (`id`,`code`,`name`,`region_id`,`checked`) VALUES (47,'JP47','沖縄県',7,false);
 INSERT INTO `stations` (`id`,`code`,`name`,`logo`,`banner`,`area_id`,`link`,`rating`) VALUES (1,'HBC','HBCラジオ','https://radiko.jp/v2/static/station/logo/HBC/224x100.png','http://radiko.jp/res/banner/HBC/20160908091323.png',1,'https://www.hbc.co.jp',3);
 INSERT INTO `stations` (`id`,`code`,`name`,`logo`,`banner`,`area_id`,`link`,`rating`) VALUES (2,'STV','STVラジオ','https://radiko.jp/v2/static/station/logo/STV/224x100.png','http://radiko.jp/res/banner/STV/20230731112934.jpg',1,'https://www.stv.jp',3);
 INSERT INTO `stations` (`id`,`code`,`name`,`logo`,`banner`,`area_id`,`link`,`rating`) VALUES (3,'AIR-G','AIR-G''','https://radiko.jp/v2/static/station/logo/AIR-G/224x100.png','http://radiko.jp/res/banner/AIR-G/20200828145049.png',1,'https://www.air-g.co.jp/',0);
@@ -281,8 +280,8 @@ INSERT INTO `artists` (`id`,`name`,`unit_id`,`need_fix`,`checked`,`sort_order`) 
 INSERT INTO `artists` (`id`,`name`,`unit_id`,`need_fix`,`checked`,`sort_order`) VALUES (106,'村上ショージ',11,0,0,9999);
 INSERT INTO `artists` (`id`,`name`,`unit_id`,`need_fix`,`checked`,`sort_order`) VALUES (107,'元祖爆笑王',11,0,0,9999);
 INSERT INTO `artists` (`id`,`name`,`unit_id`,`need_fix`,`checked`,`sort_order`) VALUES (108,'大原優乃',11,0,1,9999);
-INSERT INTO `channels` (`code`,`title`,`artwork`,`link`, `feed_period`) VALUES ('radiko','Radiko Podcast','http://kona.local:8080/images/radiko.jpeg','https://tsubuan.com/', 14);
-INSERT INTO `channels` (`code`,`title`,`artwork`,`link`, `feed_period`) VALUES ('musume25','モーニング娘。''25のモーニング女学院～放課後ミーティング～','http://kona.local:8080/images/musume25.jpeg','https://tsubuan.com/', 365);
+INSERT INTO `channels` (`code`,`title`,`artwork`,`link`, `feed_period`) VALUES ('radiko','Radiko Podcast','https://tsubuan.com/radio/images/radiko.jpeg','https://tsubuan.com/', 14);
+INSERT INTO `channels` (`code`,`title`,`artwork`,`link`, `feed_period`) VALUES ('musume25','モーニング娘。''25のモーニング女学院～放課後ミーティング～','https://tsubuan.com/radio/images/musume25.jpeg','https://tsubuan.com/', 365);
 INSERT INTO `templates` (`id`,`code`,`title`,`title_pattern`,`artists`,`station_code`,`artwork`,`day_of_week`,`start_time`,`auto_import`) VALUES (1,'musume25','モーニング娘。''25のモーニング女学院～放課後ミーティング～','モーニング娘。''25のモーニング女学院～放課後ミーティング～',null,'JORF','https://program-static.cf.radiko.jp/defe22a0-6bf1-49da-8f7f-0d889127227b.jpeg',6,'00:00:00',1);
 INSERT INTO `templates` (`id`,`code`,`title`,`title_pattern`,`artists`,`station_code`,`artwork`,`day_of_week`,`start_time`,`auto_import`) VALUES (2,'DOYOOOOOBI','BEYOOOOONDSのDOYOOOOOB!','BEYOOOOONDSのDOYOOOOOB!',null,'NACK5','https://program-static.cf.radiko.jp/j78qfq7dad.png',6,'00:00:00',1);
 INSERT INTO `templates` (`id`,`code`,`title`,`title_pattern`,`artists`,`station_code`,`artwork`,`day_of_week`,`start_time`,`auto_import`) VALUES (3,'karin','宮本佳林の雑談ラジオ','宮本佳林の雑談ラジオ',null,'JORF','https://program-static.cf.radiko.jp/7378334d-153d-4d08-b189-f93f93442c6b.jpeg',6,'00:30:00',1);

@@ -8,6 +8,8 @@ import java.util.List;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonProperty;
+import com.tsubuan.rxd.converter.LocalDateTimeToStringConverter;
+import com.tsubuan.rxd.converter.LocalDateToStringConverter;
 import com.tsubuan.rxd.converter.StringListConverter;
 
 import jakarta.persistence.Convert;
@@ -62,8 +64,10 @@ public class Program implements Serializable {
     return station.getName();
   }
 
+  @Convert(converter = LocalDateToStringConverter.class)
   private LocalDate radioDate;
 
+  @Convert(converter = LocalDateTimeToStringConverter.class)
   private LocalDateTime dateTime;
 
   private Integer duration;

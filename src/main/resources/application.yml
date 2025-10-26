@@ -2,20 +2,17 @@ spring:
   application:
     name: rxd
   datasource:
-    url: ${DATASOURCE_URL:jdbc:mysql://localhost:3306/rxd}
-    username: ${DATASOURCE_USER:radiko}
-    password: ${DATASOURCE_PASS:secret}
-    driver-class-name: com.mysql.cj.jdbc.Driver
+    url: ${DATASOURCE_URL:jdbc:sqlite:/home/radio/.db/rxd.db}
+    username: ${DATASOURCE_USER:sa}
+    password: ${DATASOURCE_PASS:sa}
+    driver-class-name: org.sqlite.JDBC
   sql:
     init:
       mode: ${SQL_INIT_MODE:never}
   jpa:
     show-sql: ${JPA_SHOW_SQL:false}
+    database-platform: org.hibernate.community.dialect.SQLiteDialect
     open-in-view: false
-  data:
-    redis:
-      host: localhost
-      port: 6379
 server:
   error:
     include-stacktrace: never

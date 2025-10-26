@@ -24,4 +24,6 @@ public class Region implements Serializable {
   private String code;
 
   private String name;
+
+  private String shortName;
 }

@@ -31,6 +31,10 @@ public class MetaRegion implements Serializable {
   public String getName() {
     return region.getName();
   }
+
+  public String getShortName() {
+    return region.getShortName();
+  }
   
   @Getter
   private final List<MetaArea> areas;

@@ -8,6 +8,7 @@ import java.util.List;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonProperty;
+import com.tsubuan.rxd.converter.LocalTimeToStringConverter;
 import com.tsubuan.rxd.converter.StringListConverter;
 
 import jakarta.persistence.Convert;
@@ -66,6 +67,7 @@ public class Template implements Serializable {
 
   private DayOfWeek dayOfWeek;
 
+  @Convert(converter = LocalTimeToStringConverter.class)
   private LocalTime startTime;
 
   private boolean autoImport;

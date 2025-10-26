@@ -1,0 +1,9 @@
+spring:
+  datasource:
+    url: ${DATASOURCE_URL:jdbc:sqlite:/home/radio/db/rxd.db}
+  jpa:
+    show-sql: false
+server:
+  port: ${SERVER_PORT:8080}
+rxd:
+  contents-dir: ${CONTENTS_DIR:/home/radio/contents}
