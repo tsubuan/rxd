@@ -6,4 +6,4 @@ spring:
 server:
   port: ${SERVER_PORT:8080}
 rxd:
-  contents-dir: ${CONTENTS_DIR:/home/radio/contents}
+  contents-dir: ${CONTENTS_DIR:/home/radio/radio/contents}
