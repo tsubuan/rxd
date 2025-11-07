@@ -104,6 +104,7 @@ public class ProgramService {
   @Transactional
   public Program updateProgram(ProgramForm form, Long id) {
     return programRepository.findById(id).map(program -> {
+      program.setCode(form.getCode());
       program.setTitle(form.getTitle());
       program.setArtists(form.getArtists());
       program.setDateTime(form.getDateTime());
@@ -306,7 +307,7 @@ public class ProgramService {
     var templateCode = matchTemplate(program, templates);
     program.setTemplateCode(templateCode);
     if (program.getCode() == null) {
-      program.setCode(templateCode != null ? templateCode : station.getCode());
+      program.setCode(templateCode);
     }
 
     if (program.getArtists().isEmpty()) {
@@ -340,7 +341,7 @@ public class ProgramService {
     String templateCode = matchTemplate(program, templates);
     program.setTemplateCode(templateCode);
     if (program.getCode() == null) {
-      program.setCode(templateCode);
+      program.setCode(templateCode != null ? templateCode : station.getCode());
     }
 
     if (program.getArtists().isEmpty()) {
