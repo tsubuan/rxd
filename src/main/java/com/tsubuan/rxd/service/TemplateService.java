@@ -5,6 +5,7 @@ import java.util.List;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 
+import com.tsubuan.rxd.exception.DuplicateCodeException;
 import com.tsubuan.rxd.exception.NotFoundException;
 import com.tsubuan.rxd.form.TemplateForm;
 import com.tsubuan.rxd.model.Template;
@@ -38,6 +39,10 @@ public class TemplateService {
   public Template update(TemplateForm form, Long id) {
     return templateRepository.findById(id)
       .map(template -> {
+        var byCode = templateRepository.findByCode(form.getCode());
+        if (!byCode.isEmpty() && !byCode.get(0).getId().equals(id)) {
+          throw new DuplicateCodeException("Template code already exists: " + form.getCode());
+        }
         template.setCode(form.getCode());
         template.setTitle(form.getTitle());
         template.setTitlePattern(form.getTitlePattern());
