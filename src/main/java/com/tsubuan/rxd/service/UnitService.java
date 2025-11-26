@@ -3,6 +3,7 @@ package com.tsubuan.rxd.service;
 import java.util.List;
 
 import org.springframework.data.domain.Sort;
+import org.springframework.lang.NonNull;
 import org.springframework.stereotype.Service;
 
 import com.tsubuan.rxd.exception.NotFoundException;
@@ -25,7 +26,7 @@ public class UnitService {
     );
   }
 
-  public Unit getOne(Long id) {
+  public Unit getOne(@NonNull Long id) {
     return unitRepository.findById(id).orElseThrow(() -> new NotFoundException("Unit not exists: " + id));
   }
 
@@ -44,7 +45,7 @@ public class UnitService {
   }
 
   @Transactional
-  public Unit update(UnitForm form, Long id) {
+  public Unit update(UnitForm form, @NonNull Long id) {
     return unitRepository.findById(id)
       .map(unit -> {
         unit.setCode(form.getCode());
@@ -57,7 +58,7 @@ public class UnitService {
   }
 
   @Transactional
-  public void delete(Long id) {
+  public void delete(@NonNull Long id) {
     unitRepository.deleteById(id);
   }
 }

@@ -22,6 +22,7 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.http.RequestEntity;
 import org.springframework.http.ResponseEntity;
+import org.springframework.lang.NonNull;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestTemplate;
 import org.springframework.web.util.UriComponentsBuilder;
@@ -77,7 +78,7 @@ public class ProgramService {
     return programRepository.findByRadioDateBetweenOrderByDateTime(start, end);
   }
 
-  public Program getOne(Long id) {
+  public Program getOne(@NonNull Long id) {
     return programRepository.findById(id).orElseThrow(() -> new NotFoundException("No Programs exists: " + id));
   }
 
@@ -88,7 +89,7 @@ public class ProgramService {
   }
 
   @Transactional
-  public void delete(Long id) {
+  public void delete(@NonNull Long id) {
     programRepository.deleteById(id);
   }
 
@@ -96,13 +97,15 @@ public class ProgramService {
   public int fetchRadiko(String date, String area) {
     List<Program> programs = fetchPrograms(date, area);
     for (Program program : programs) {
-      programRepository.save(program);
+      if (program != null) {
+        programRepository.save(program);
+      }
     }
     return programs.size();
   }
 
   @Transactional
-  public Program updateProgram(ProgramForm form, Long id) {
+  public Program updateProgram(ProgramForm form, @NonNull Long id) {
     return programRepository.findById(id).map(program -> {
       program.setCode(form.getCode());
       program.setTitle(form.getTitle());
@@ -119,14 +122,14 @@ public class ProgramService {
   }
 
   @Transactional
-  public Program updateProgramCode(final Long id, String code) {
+  public Program updateProgramCode(final @NonNull Long id, String code) {
     return programRepository.findById(id).map(program -> {
       program.setCode(code);
       return programRepository.save(program);
     }).orElseThrow(() -> new NotFoundException("No programs exists: " + id));
   }
 
-  public Template createTemplateFromProgram(final Long id) {
+  public Template createTemplateFromProgram(final @NonNull Long id) {
     return programRepository.findById(id).map(program -> Template.builder()
         .code("")
         .title(program.getTitle())
@@ -215,7 +218,7 @@ public class ProgramService {
           .map(station -> {
             return station.getRadikoPrograms().getPrograms().stream()
               .filter(this::containsFeaturedArtists)
-              .map(radiko -> toProgram(radiko, stationService.getByCode(station.getId())))
+              .map(radiko -> toProgram(radiko, stationService.getByCode(station.getId()), false))
               ;
           })
           .flatMap(Function.identity())
@@ -240,7 +243,7 @@ public class ProgramService {
         String fromTime = dateTime.format(DATE_TIME_FORMATTER);
         return radikoResponse.getStations().getFirst().getRadikoPrograms().getPrograms().stream()
           .filter(radiko -> radiko.getFt().equals(fromTime))
-          .map(radiko -> toProgram(radiko, station))
+          .map(radiko -> toProgram(radiko, station, true))
           .findFirst()
           .orElse(null);
       }
@@ -285,7 +288,7 @@ public class ProgramService {
       ;
   }
 
-  private Program toProgram(final RadikoProgram radiko, Station station) {
+  private Program toProgram(final RadikoProgram radiko, Station station, boolean importDefault) {
     var fromDateTime = LocalDateTime.parse(radiko.getFt(), DATE_TIME_FORMATTER);
     var templates = templateService.getAutoImportable();
     var performers = normalize(radiko.getPfm());
@@ -308,6 +311,10 @@ public class ProgramService {
     program.setTemplateCode(templateCode);
     if (program.getCode() == null) {
       program.setCode(templateCode);
+    }
+
+    if (importDefault && program.getCode() == null) {
+      program.setCode(station.getCode());
     }
 
     if (program.getArtists().isEmpty()) {

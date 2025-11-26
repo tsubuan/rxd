@@ -6,6 +6,7 @@ import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.tsubuan.rxd.form.ProgramForm;
+import com.tsubuan.rxd.form.ProgramImportForm;
 import com.tsubuan.rxd.model.Program;
 import com.tsubuan.rxd.model.SearchFilter;
 import com.tsubuan.rxd.model.Template;
@@ -14,11 +15,10 @@ import com.tsubuan.rxd.service.ProgramService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 
-import java.time.LocalDateTime;
-import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.Optional;
 
+import org.springframework.lang.NonNull;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -38,27 +38,27 @@ public class ProgramController {
   }
 
   @GetMapping("/program/{id}")
-  public @ResponseBody Program getOne(@PathVariable Long id) {
+  public @ResponseBody Program getOne(@PathVariable @NonNull Long id) {
     return programService.getOne(id);
   }
 
   @PutMapping("/program/{id}")
-  public @ResponseBody Program updateProgram(@RequestBody @Valid ProgramForm form, @PathVariable Long id) {
+  public @ResponseBody Program updateProgram(@RequestBody @Valid ProgramForm form, @PathVariable @NonNull Long id) {
     return programService.updateProgram(form, id);
   }
 
   @PutMapping("/program/{id}/{code}")
-  public @ResponseBody Program updateProgramCode(@PathVariable Long id, @PathVariable String code) {
+  public @ResponseBody Program updateProgramCode(@PathVariable @NonNull Long id, @PathVariable String code) {
     return programService.updateProgramCode(id, code);
   }
 
   @DeleteMapping("/program/{id}")
-  public void delete(@PathVariable Long id) {
+  public void delete(@PathVariable @NonNull Long id) {
     programService.delete(id);
   }
 
   @GetMapping("/program/template/{id}")
-  public @ResponseBody Template createTemplate(@PathVariable Long id) {
+  public @ResponseBody Template createTemplate(@PathVariable @NonNull Long id) {
     return programService.createTemplateFromProgram(id);
   }
 
@@ -67,8 +67,8 @@ public class ProgramController {
     return programService.searchPrograms(keyword, filter.getValue());
   }
 
-  @PostMapping("/program/import/{code}/{datetime:[0-9]{14}}")
-  public void importProgram(@PathVariable String code, @PathVariable String datetime) {
-    programService.importSingleProgram(code, LocalDateTime.parse(datetime, DateTimeFormatter.ofPattern("yyyyMMddHHmmss")));
+  @PostMapping("/program/import")
+  public void importProgram(@RequestBody ProgramImportForm form) {
+    programService.importSingleProgram(form.getStationCode(), form.getDateTime());
   }
 }

@@ -7,6 +7,7 @@ import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 import org.springframework.data.domain.Sort;
+import org.springframework.lang.NonNull;
 import org.springframework.stereotype.Service;
 
 import com.tsubuan.rxd.exception.NotFoundException;
@@ -35,7 +36,7 @@ public class ArtistService {
       );
   }
 
-  public Artist getById(Long id) {
+  public Artist getById(@NonNull Long id) {
     return artistRepository.findById(id).orElseThrow(() -> new NotFoundException("No Artists exists: " + id));
   }
 
@@ -57,7 +58,7 @@ public class ArtistService {
   }
 
   @Transactional
-  public Artist update(ArtistForm form, Long id) {
+  public Artist update(ArtistForm form, @NonNull Long id) {
     return artistRepository.findById(id)
       .map(artist -> {
         artist.setName(form.getName());
@@ -73,7 +74,7 @@ public class ArtistService {
   }
 
   @Transactional
-  public void delete(Long id) {
+  public void delete(@NonNull Long id) {
     artistRepository.deleteById(id);
     resetPattern();
   }
