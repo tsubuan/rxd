@@ -18,7 +18,6 @@ import lombok.RequiredArgsConstructor;
 import java.util.List;
 import java.util.Optional;
 
-import org.springframework.lang.NonNull;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -38,27 +37,27 @@ public class ProgramController {
   }
 
   @GetMapping("/program/{id}")
-  public @ResponseBody Program getOne(@PathVariable @NonNull Long id) {
+  public @ResponseBody Program getOne(@PathVariable Long id) {
     return programService.getOne(id);
   }
 
   @PutMapping("/program/{id}")
-  public @ResponseBody Program updateProgram(@RequestBody @Valid ProgramForm form, @PathVariable @NonNull Long id) {
+  public @ResponseBody Program updateProgram(@RequestBody @Valid ProgramForm form, @PathVariable Long id) {
     return programService.updateProgram(form, id);
   }
 
   @PutMapping("/program/{id}/{code}")
-  public @ResponseBody Program updateProgramCode(@PathVariable @NonNull Long id, @PathVariable String code) {
+  public @ResponseBody Program updateProgramCode(@PathVariable Long id, @PathVariable String code) {
     return programService.updateProgramCode(id, code);
   }
 
   @DeleteMapping("/program/{id}")
-  public void delete(@PathVariable @NonNull Long id) {
+  public void delete(@PathVariable Long id) {
     programService.delete(id);
   }
 
   @GetMapping("/program/template/{id}")
-  public @ResponseBody Template createTemplate(@PathVariable @NonNull Long id) {
+  public @ResponseBody Template createTemplate(@PathVariable Long id) {
     return programService.createTemplateFromProgram(id);
   }
 

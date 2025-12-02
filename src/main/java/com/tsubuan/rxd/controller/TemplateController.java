@@ -2,7 +2,6 @@ package com.tsubuan.rxd.controller;
 
 import java.util.List;
 
-import org.springframework.lang.NonNull;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -34,26 +33,26 @@ public class TemplateController {
   }
 
   @GetMapping("/template/{id}")
-  public @ResponseBody Template getOne(@PathVariable @NonNull Long id) {
+  public @ResponseBody Template getOne(@PathVariable Long id) {
     return templateService.getOne(id);
   }
 
   @PostMapping("/template")
-  public Template newTemplate(@RequestBody @Valid @NonNull TemplateForm form) {
+  public Template newTemplate(@RequestBody @Valid TemplateForm form) {
     var template = templateService.save(form);
     programService.updateTemplateCode(template);
     return template;
   }
 
   @PutMapping("/template/{id}")
-  public Template updateTemplate(@RequestBody @Valid TemplateForm form, @PathVariable @NonNull Long id) {
+  public Template updateTemplate(@RequestBody @Valid TemplateForm form, @PathVariable Long id) {
     var template = templateService.update(form, id);
     programService.updateTemplateCode(template);
     return template;
   }
 
   @DeleteMapping("/template/{id}")
-  public void deleteTemplate(@PathVariable @NonNull Long id) {
+  public void deleteTemplate(@PathVariable Long id) {
     templateService.delete(id);
   }
 }

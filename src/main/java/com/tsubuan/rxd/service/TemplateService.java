@@ -3,7 +3,6 @@ package com.tsubuan.rxd.service;
 import java.util.List;
 
 import org.springframework.data.domain.Sort;
-import org.springframework.lang.NonNull;
 import org.springframework.stereotype.Service;
 
 import com.tsubuan.rxd.exception.DuplicateCodeException;
@@ -27,12 +26,12 @@ public class TemplateService {
     return templateRepository.findAll(Sort.by(Sort.Direction.ASC, "code"));
   }
 
-  public Template getOne(@NonNull Long id) {
+  public Template getOne(Long id) {
     return templateRepository.findById(id).orElseThrow();
   }
 
   @Transactional
-  public Template save(@NonNull TemplateForm form) {
+  public Template save(TemplateForm form) {
     var template = toTemplate(form);
     if (template != null) {
       return templateRepository.save(template);
@@ -41,7 +40,7 @@ public class TemplateService {
   }
 
   @Transactional
-  public Template update(TemplateForm form, @NonNull Long id) {
+  public Template update(TemplateForm form, Long id) {
     return templateRepository.findById(id)
       .map(template -> {
         var byCode = templateRepository.findByCode(form.getCode());
@@ -63,7 +62,7 @@ public class TemplateService {
   }
 
   @Transactional
-  public void delete(@NonNull Long id) {
+  public void delete(Long id) {
     templateRepository.deleteById(id);
   }
 

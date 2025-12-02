@@ -2,7 +2,6 @@ package com.tsubuan.rxd.service;
 
 import java.util.List;
 
-import org.springframework.lang.NonNull;
 import org.springframework.stereotype.Service;
 
 import com.tsubuan.rxd.exception.NotFoundException;
@@ -26,7 +25,7 @@ public class AreaService {
   }
 
   @Transactional
-  public boolean updateChecked(@NonNull Long id, boolean checked) {
+  public boolean updateChecked(Long id, boolean checked) {
     return areaRepository.findById(id).map(area -> {
       area.setChecked(checked);
       areaRepository.save(area);

@@ -19,5 +19,4 @@ public class LocalDateTimeToStringConverter implements AttributeConverter<LocalD
     public LocalDateTime convertToEntityAttribute(String dbData) {
         return dbData != null ? LocalDateTime.parse(dbData, FORMATTER) : null;
     }
-  
 }

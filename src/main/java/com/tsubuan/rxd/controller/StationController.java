@@ -12,7 +12,6 @@ import lombok.RequiredArgsConstructor;
 
 import java.util.List;
 
-import org.springframework.lang.NonNull;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PutMapping;
@@ -30,7 +29,7 @@ public class StationController {
   }
 
   @GetMapping("/station/{id:[0-9]+}")
-  public Station getById(@PathVariable @NonNull Long id) {
+  public Station getById(@PathVariable Long id) {
     return stationService.getById(id);
   }
 
@@ -45,7 +44,7 @@ public class StationController {
   }
 
   @PutMapping("/station/{id}/{rating:[0-5]}")
-  public void updateRating(@PathVariable @NonNull Long id, @PathVariable Integer rating) {
+  public void updateRating(@PathVariable Long id, @PathVariable Integer rating) {
     stationService.updateRating(id, rating);
   }
 }

@@ -13,8 +13,6 @@ import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 
 import java.util.List;
-
-import org.springframework.lang.NonNull;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -34,7 +32,7 @@ public class ChannelController {
   }
 
   @GetMapping("/channel/{id}")
-  public Channel getOne(@PathVariable @NonNull Long id) {
+  public Channel getOne(@PathVariable Long id) {
     return channelRepository.findById(id).orElseThrow(() -> new NotFoundException("No Channel exists: " + id));
   }
 
@@ -50,7 +48,7 @@ public class ChannelController {
   }
 
   @PutMapping("/channel/{id}")
-  public Channel updateChannel(@RequestBody @Valid ChannelForm form, @PathVariable @NonNull Long id) {
+  public Channel updateChannel(@RequestBody @Valid ChannelForm form, @PathVariable Long id) {
     return channelRepository.findById(id).map(channel -> {
       channel.setCode(form.getCode());
       channel.setTitle(form.getTitle());
@@ -62,7 +60,7 @@ public class ChannelController {
   }
 
   @DeleteMapping("/channel/{id}")
-  public void deleteChannel(@PathVariable @NonNull Long id) {
+  public void deleteChannel(@PathVariable Long id) {
     channelRepository.deleteById(id);
   }
 }

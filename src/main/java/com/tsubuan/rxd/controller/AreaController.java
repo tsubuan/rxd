@@ -2,7 +2,6 @@ package com.tsubuan.rxd.controller;
 
 import java.util.List;
 
-import org.springframework.lang.NonNull;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PutMapping;
@@ -31,7 +30,7 @@ public class AreaController {
   }
 
   @PutMapping("/area/{id}/{checked}")
-  public boolean updateChecked(@PathVariable @NonNull Long id, @PathVariable boolean checked) {
+  public boolean updateChecked(@PathVariable Long id, @PathVariable boolean checked) {
     return areaService.updateChecked(id, checked);
   }
 }

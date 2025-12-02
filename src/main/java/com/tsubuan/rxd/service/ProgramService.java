@@ -22,7 +22,6 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.http.RequestEntity;
 import org.springframework.http.ResponseEntity;
-import org.springframework.lang.NonNull;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestTemplate;
 import org.springframework.web.util.UriComponentsBuilder;
@@ -78,7 +77,7 @@ public class ProgramService {
     return programRepository.findByRadioDateBetweenOrderByDateTime(start, end);
   }
 
-  public Program getOne(@NonNull Long id) {
+  public Program getOne(Long id) {
     return programRepository.findById(id).orElseThrow(() -> new NotFoundException("No Programs exists: " + id));
   }
 
@@ -89,7 +88,7 @@ public class ProgramService {
   }
 
   @Transactional
-  public void delete(@NonNull Long id) {
+  public void delete(Long id) {
     programRepository.deleteById(id);
   }
 
@@ -105,7 +104,7 @@ public class ProgramService {
   }
 
   @Transactional
-  public Program updateProgram(ProgramForm form, @NonNull Long id) {
+  public Program updateProgram(ProgramForm form, Long id) {
     return programRepository.findById(id).map(program -> {
       program.setCode(form.getCode());
       program.setTitle(form.getTitle());
@@ -122,14 +121,14 @@ public class ProgramService {
   }
 
   @Transactional
-  public Program updateProgramCode(final @NonNull Long id, String code) {
+  public Program updateProgramCode(final Long id, String code) {
     return programRepository.findById(id).map(program -> {
       program.setCode(code);
       return programRepository.save(program);
     }).orElseThrow(() -> new NotFoundException("No programs exists: " + id));
   }
 
-  public Template createTemplateFromProgram(final @NonNull Long id) {
+  public Template createTemplateFromProgram(final Long id) {
     return programRepository.findById(id).map(program -> Template.builder()
         .code("")
         .title(program.getTitle())
@@ -328,6 +327,7 @@ public class ProgramService {
   }
 
   private Program toProgram(final RadikoSearchData radiko) {
+    log.info("radiko: {}", radiko);
     var performers = normalize(radiko.getPerformer());
     var templates = templateService.getAutoImportable();
     var station = stationService.getByCode(radiko.getStationId());

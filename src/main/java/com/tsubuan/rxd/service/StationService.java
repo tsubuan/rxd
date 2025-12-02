@@ -5,7 +5,6 @@ import java.util.List;
 import org.springframework.cache.annotation.Cacheable;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.domain.Sort.Order;
-import org.springframework.lang.NonNull;
 import org.springframework.stereotype.Service;
 
 import com.tsubuan.rxd.exception.NotFoundException;
@@ -26,7 +25,7 @@ public class StationService {
     return stationRepository.findAll();
   }
 
-  public Station getById(@NonNull Long id) {
+  public Station getById(Long id) {
     return stationRepository.findById(id).orElseThrow();
   }
 
@@ -48,7 +47,7 @@ public class StationService {
   }
 
   @Transactional
-  public void updateRating(@NonNull Long id, Integer rating) {
+  public void updateRating(Long id, Integer rating) {
     stationRepository.findById(id).ifPresentOrElse(station -> {
       station.setRating(rating);
       stationRepository.save(station);

@@ -13,7 +13,6 @@ import lombok.RequiredArgsConstructor;
 
 import java.util.List;
 
-import org.springframework.lang.NonNull;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -33,7 +32,7 @@ public class ArtistController {
   }
   
   @GetMapping("/artist/{id}")
-  public Artist getByID(@PathVariable @NonNull Long id) {
+  public Artist getByID(@PathVariable Long id) {
       return artistService.getById(id);
   }
 
@@ -43,12 +42,12 @@ public class ArtistController {
   }
 
   @PutMapping("/artist/{id}")
-  public Artist update(@RequestBody @Valid ArtistForm form, @PathVariable @NonNull Long id) {
+  public Artist update(@RequestBody @Valid ArtistForm form, @PathVariable Long id) {
     return artistService.update(form, id);
   }
 
   @DeleteMapping("/artist/{id}")
-  public void delete(@PathVariable @NonNull Long id) {
+  public void delete(@PathVariable Long id) {
     artistService.delete(id);
   }
 }

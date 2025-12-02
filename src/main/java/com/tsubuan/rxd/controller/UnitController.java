@@ -2,7 +2,6 @@ package com.tsubuan.rxd.controller;
 
 import java.util.List;
 
-import org.springframework.lang.NonNull;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -31,7 +30,7 @@ public class UnitController {
   }
 
   @RequestMapping("/unit/{id}")
-  public Unit getOne(@PathVariable @NonNull Long id) {
+  public Unit getOne(@PathVariable Long id) {
     return unitService.getOne(id);
   }
 
@@ -46,12 +45,12 @@ public class UnitController {
   }
 
   @PutMapping("/unit/{id}")
-  public Unit update(@RequestBody @Validated UnitForm form, @PathVariable @NonNull Long id) {
+  public Unit update(@RequestBody @Validated UnitForm form, @PathVariable Long id) {
     return unitService.update(form, id);
   }
 
   @DeleteMapping("/unit/{id}")
-  public void delete(@PathVariable @NonNull Long id) {
+  public void delete(@PathVariable Long id) {
     unitService.delete(id);
   }
 }

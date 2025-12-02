@@ -19,8 +19,8 @@ public class ProgramSpecification {
     LocalDate startDate = from.map(f -> LocalDate.parse(f, DateTimeFormatter.BASIC_ISO_DATE)).orElse(LocalDateTime.now().minusHours(5).toLocalDate());
     LocalDate endDate = to.map(f -> LocalDate.parse(f, DateTimeFormatter.BASIC_ISO_DATE)).orElse(LocalDate.of(9999, 12, 31));
     return Specification.allOf(join(), radioDateAfter(startDate), radioDateBefore(endDate))
-      .and(station.map(this::hasStationCode).orElse(null))
-      .and(keyword.map(this::hasKeyword).orElse(null));
+      .and(station.map(this::hasStationCode).orElse(Specification.<Program>unrestricted()))
+      .and(keyword.map(this::hasKeyword).orElse(Specification.<Program>unrestricted()));
   }
 
   private Specification<Program> join() {
