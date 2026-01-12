@@ -67,8 +67,8 @@ public class ProgramService {
   private final MediaService mediaService;
   private final ProgramSpecification programSpecification;
 
-  public List<Program> findAll(Optional<String> from, Optional<String> to, Optional<String> stationCode, Optional<String> keyword) {
-    return programRepository.findAll(programSpecification.buildFindAllSpecification(from, to, stationCode, keyword), Sort.by(Sort.Direction.ASC, "dateTime"));
+  public List<Program> findAll(Optional<String> from, Optional<String> to, Optional<String> stationCode, Optional<String> keyword, Optional<Boolean> scheduledOnly) {
+    return programRepository.findAll(programSpecification.buildFindAllSpecification(from, to, stationCode, keyword, scheduledOnly), Sort.by(Sort.Direction.ASC, "dateTime"));
   }
 
   public List<Program> findByRadioDate(String from, String to) {

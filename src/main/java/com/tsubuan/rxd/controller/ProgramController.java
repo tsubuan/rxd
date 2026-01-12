@@ -32,8 +32,13 @@ public class ProgramController {
   private final ProgramService programService;
 
   @GetMapping("/program")
-  public @ResponseBody List<Program> getAll(@RequestParam("fd") Optional<String> from, @RequestParam("td") Optional<String> to, @RequestParam("st") Optional<String> station, @RequestParam("kw") Optional<String> keyword) {
-    return programService.findAll(from, to, station, keyword);
+  public @ResponseBody List<Program> getAll(
+    @RequestParam("fd") Optional<String> from,
+    @RequestParam("td") Optional<String> to,
+    @RequestParam("st") Optional<String> station,
+    @RequestParam("kw") Optional<String> keyword,
+    @RequestParam("so") Optional<Boolean> scheduledOnly) {
+    return programService.findAll(from, to, station, keyword, scheduledOnly);
   }
 
   @GetMapping("/program/{id}")

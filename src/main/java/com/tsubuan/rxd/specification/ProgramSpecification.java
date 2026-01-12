@@ -15,12 +15,13 @@ import jakarta.persistence.criteria.JoinType;
 
 @Component
 public class ProgramSpecification {
-  public Specification<Program> buildFindAllSpecification(Optional<String> from, Optional<String> to, Optional<String> station, Optional<String> keyword) {
-    LocalDate startDate = from.map(f -> LocalDate.parse(f, DateTimeFormatter.BASIC_ISO_DATE)).orElse(LocalDateTime.now().minusHours(5).toLocalDate());
-    LocalDate endDate = to.map(f -> LocalDate.parse(f, DateTimeFormatter.BASIC_ISO_DATE)).orElse(LocalDate.of(9999, 12, 31));
+  public Specification<Program> buildFindAllSpecification(Optional<String> from, Optional<String> to, Optional<String> station, Optional<String> keyword, Optional<Boolean> scheduledOnly) {
+    LocalDate startDate = from.map(f -> LocalDate.parse(f, DateTimeFormatter.ISO_LOCAL_DATE)).orElse(LocalDateTime.now().minusHours(5).toLocalDate());
+    LocalDate endDate = to.map(f -> LocalDate.parse(f, DateTimeFormatter.ISO_LOCAL_DATE)).orElse(LocalDate.of(9999, 12, 31));
     return Specification.allOf(join(), radioDateAfter(startDate), radioDateBefore(endDate))
       .and(station.map(this::hasStationCode).orElse(Specification.<Program>unrestricted()))
-      .and(keyword.map(this::hasKeyword).orElse(Specification.<Program>unrestricted()));
+      .and(keyword.map(this::hasKeyword).orElse(Specification.<Program>unrestricted()))
+      .and(scheduledOnly.map(this::isScheduled).orElse(Specification.<Program>unrestricted()));
   }
 
   private Specification<Program> join() {
@@ -49,5 +50,15 @@ public class ProgramSpecification {
       criteriaBuilder.like(root.get("description"), "%" + keyword + "%"),
       criteriaBuilder.like(root.get("info"), "%" + keyword + "%")
     );
+  }
+
+  private Specification<Program> isScheduled(Boolean scheduledOnly) {
+    return (root, query, criteriaBuilder) -> {
+      if (scheduledOnly) {
+        return criteriaBuilder.isNotNull(root.get("code"));
+      } else {
+        return criteriaBuilder.conjunction();
+      }
+    };
   }
 }
