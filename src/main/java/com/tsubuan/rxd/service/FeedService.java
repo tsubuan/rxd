@@ -13,6 +13,7 @@ import java.util.stream.Collectors;
 import org.springframework.stereotype.Service;
 
 import com.tsubuan.rxd.config.AppProperties;
+import com.tsubuan.rxd.exception.NotFoundException;
 import com.tsubuan.rxd.feed.Enclosure;
 import com.tsubuan.rxd.feed.FeedChannel;
 import com.tsubuan.rxd.feed.FeedItem;
@@ -45,7 +46,7 @@ public class FeedService {
   }
 
   private FeedChannel createChannel(final String channelCode) {
-    Channel channel = channelRepository.findByCode(channelCode).orElseThrow();
+    Channel channel = channelRepository.findByCode(channelCode).orElseThrow(() -> new NotFoundException("Channel not found: " + channelCode));
     return FeedChannel.builder()
       .title(channel.getTitle())
       .language("ja")

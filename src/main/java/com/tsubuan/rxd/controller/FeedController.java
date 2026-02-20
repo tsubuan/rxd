@@ -18,8 +18,8 @@ public class FeedController {
 
   private final FeedService feedService;
 
-  @GetMapping(value = {"/feed", "/feed/{code}"}, produces = MediaType.APPLICATION_RSS_XML_VALUE)
-  public FeedRss getFeed(@PathVariable Optional<String> code) {
+  @GetMapping(value = {"/feed", "/feed/", "/feed/{code}"}, produces = MediaType.APPLICATION_RSS_XML_VALUE)
+  public FeedRss getFeed(@PathVariable(name = "code", required = false) Optional<String> code) {
     return feedService.getFeedRss(code.orElse(DEFAULT_FEED_CHANNEL));
   }
 }
