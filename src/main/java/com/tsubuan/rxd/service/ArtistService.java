@@ -48,6 +48,7 @@ public class ArtistService {
     Artist artist = new Artist();
     artist.setName(form.getName());
     artist.setUnit(unitRepository.findByCode(form.getUnitCode()).orElse(null));
+    artist.setBirthday(form.getBirthday());
     artist.setNeedFix(form.isNeedFix());
     artist.setChecked(form.isChecked());
     artist.setSortOrder(form.getSortOrder());
@@ -62,6 +63,7 @@ public class ArtistService {
       .map(artist -> {
         artist.setName(form.getName());
         artist.setUnit(unitRepository.findByCode(form.getUnitCode()).orElse(null));
+        artist.setBirthday(form.getBirthday());
         artist.setNeedFix(form.isNeedFix());
         artist.setChecked(form.isChecked());
         artist.setSortOrder(form.getSortOrder());

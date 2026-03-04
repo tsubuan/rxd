@@ -1,6 +1,6 @@
 spring:
   datasource:
-    url: ${DATASOURCE_URL:jdbc:sqlite:/var/tmp/rxd.db}
+    url: ${DATASOURCE_URL:jdbc:sqlite:/var/tmp/rxdi.db}
   jpa:
     show-sql: true
 server:

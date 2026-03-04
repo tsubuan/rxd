@@ -11,6 +11,7 @@ import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.tsubuan.rxd.model.JobInfo;
+import com.tsubuan.rxd.service.BirthdayService;
 import com.tsubuan.rxd.service.ProgramService;
 
 import lombok.RequiredArgsConstructor;
@@ -20,6 +21,7 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor
 public class ApiController {
   private final ProgramService programService;
+  private final BirthdayService birthdayService;
 
   @GetMapping("/jobs")
   public @ResponseBody List<JobInfo> getDownloadablePrograms() {
@@ -44,5 +46,10 @@ public class ApiController {
   @GetMapping("/fetched")
   public @ResponseBody List<LocalDate> getFetchedDates() {
     return programService.getFetchedDates();
+  }
+
+  @GetMapping("/birthday.ics")
+  public @ResponseBody String getBirthdayCalendar() {
+    return birthdayService.getVCalendar();
   }
 }

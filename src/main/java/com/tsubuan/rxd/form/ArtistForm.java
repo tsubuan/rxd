@@ -2,7 +2,11 @@ package com.tsubuan.rxd.form;
 
 import java.io.Serial;
 import java.io.Serializable;
+import java.time.LocalDate;
 
+import com.tsubuan.rxd.converter.LocalDateToStringConverter;
+
+import jakarta.persistence.Convert;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
@@ -20,6 +24,9 @@ public class ArtistForm implements Serializable {
   @NotBlank
   @Size(max = 128)
   private String name;
+
+  @Convert(converter = LocalDateToStringConverter.class)
+  private LocalDate birthday;
 
   @Size(max = 32)
   private String unitCode;

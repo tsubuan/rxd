@@ -2,9 +2,12 @@ package com.tsubuan.rxd.model;
 
 import java.io.Serial;
 import java.io.Serializable;
+import java.time.LocalDate;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.tsubuan.rxd.converter.LocalDateToStringConverter;
 
+import jakarta.persistence.Convert;
 import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
@@ -27,6 +30,10 @@ public class Artist implements Serializable {
   private Long id;
 
   private String name;
+
+  @Convert(converter = LocalDateToStringConverter.class)
+  private LocalDate birthday;
+
 
   @JsonIgnore
   @ManyToOne(fetch = FetchType.EAGER)

@@ -8,4 +8,6 @@ import com.tsubuan.rxd.model.Artist;
 
 public interface ArtistRepository extends JpaRepository<Artist, Long> {
   List<Artist> findByChecked(boolean checked);
+
+  List<Artist> findByBirthdayIsNotNull();
 }
