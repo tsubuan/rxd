@@ -291,7 +291,7 @@ public class ProgramService {
     var fromDateTime = LocalDateTime.parse(radiko.getFt(), DATE_TIME_FORMATTER);
     var templates = templateService.getAutoImportable();
     var performers = normalize(radiko.getPfm());
-    var program = programRepository.findByProgId(radiko.getId()).orElseGet(Program::new);
+    var program = programRepository.findByStationIdAndDateTime(station.getId(), fromDateTime).orElseGet(Program::new);
     program.setProgId(radiko.getId());
     program.setStation(station);
     program.setTitle(normalize(radiko.getTitle()));
@@ -327,7 +327,7 @@ public class ProgramService {
   }
 
   private Program toProgram(final RadikoSearchData radiko) {
-    log.info("radiko: {}", radiko);
+    log.debug("radiko: {}", radiko);
     var performers = normalize(radiko.getPerformer());
     var templates = templateService.getAutoImportable();
     var station = stationService.getByCode(radiko.getStationId());
