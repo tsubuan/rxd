@@ -34,7 +34,8 @@ CREATE TABLE artists (
     unit_id INTEGER,
     need_fix BOOLEAN NOT NULL,
     checked BOOLEAN NOT NULL,
-    sort_order SMALLINT
+    sort_order SMALLINT,
+    birthday DATE
 );
 
 DROP TABLE IF EXISTS units;

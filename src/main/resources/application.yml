@@ -2,7 +2,7 @@ spring:
   application:
     name: rxd
   datasource:
-    url: ${DATASOURCE_URL:jdbc:sqlite:/home/radio/.db/rxd.db}
+    url: ${DATASOURCE_URL:jdbc:sqlite:/home/radio/db/rxd.db}
     username: ${DATASOURCE_USER:sa}
     password: ${DATASOURCE_PASS:sa}
     driver-class-name: org.sqlite.JDBC
@@ -18,7 +18,7 @@ server:
   port: ${SERVER_PORT:8080}
 rxd:
   api-url: https://radiko.jp/v3
-  contents-dir: ${CONTENTS_DIR:/opt/media0/radio}
+  contents-dir: ${CONTENTS_DIR:/home/radio/radio/contents}
   contents-prefix: ${CONTENTS_PREFIX:https://tsubuan.com/radio/contents/}
   feed-period: 14
   realtime-only:
