@@ -30,6 +30,7 @@ import org.springframework.web.util.UriTemplate;
 import com.tsubuan.rxd.config.AppProperties;
 import com.tsubuan.rxd.exception.NotFoundException;
 import com.tsubuan.rxd.form.ProgramForm;
+import com.tsubuan.rxd.form.SearchForm;
 import com.tsubuan.rxd.model.Channel;
 import com.tsubuan.rxd.model.JobInfo;
 import com.tsubuan.rxd.model.Program;
@@ -250,12 +251,15 @@ public class ProgramService {
     return null;
   }
 
-  public List<Program> searchPrograms(String keyword, String filter) {
+  public List<Program> searchPrograms(SearchForm form) {
     var uriComponents = UriComponentsBuilder.fromUriString(appProperties.getApiUrl() + "/api/program/search")
-        .queryParam("key", keyword)
-        .queryParam("filter", filter)
+        .queryParam("key", form.getKeyword())
+        .queryParamIfPresent("filter", Optional.ofNullable(form.getFilter()))
+        .queryParamIfPresent("region_id", Optional.ofNullable(form.getRegion()))
+        .queryParamIfPresent("area_id", Optional.ofNullable(form.getArea()))
         .encode()
         .build();
+        log.info("search uri: {}", uriComponents.toUri());
     var headers = new HttpHeaders();
     headers.set("X-Radiko-App", "pc_html5");
     headers.set("X-Radiko-App-Version", "0.0.1");

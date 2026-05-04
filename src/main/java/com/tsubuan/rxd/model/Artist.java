@@ -16,6 +16,7 @@ import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
+import jakarta.persistence.Transient;
 import lombok.Data;
 
 @Data
@@ -29,11 +30,15 @@ public class Artist implements Serializable {
   @GeneratedValue(strategy = GenerationType.IDENTITY)
   private Long id;
 
+  private String code;
+
   private String name;
 
   @Convert(converter = LocalDateToStringConverter.class)
   private LocalDate birthday;
 
+  @Transient
+  private String profileUrl;
 
   @JsonIgnore
   @ManyToOne(fetch = FetchType.EAGER)

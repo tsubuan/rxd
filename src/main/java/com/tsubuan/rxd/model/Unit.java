@@ -11,6 +11,7 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
+import jakarta.persistence.Transient;
 import lombok.Data;
 
 @Data
@@ -27,6 +28,9 @@ public class Unit implements Serializable {
   private String code;
 
   private String name;
+
+  @Transient
+  private String profileUrl;
 
   private boolean checked;
 

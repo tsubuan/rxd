@@ -24,6 +24,9 @@ import lombok.RequiredArgsConstructor;
 public class ArtistService {
   private final ArtistRepository artistRepository;
   private final UnitRepository unitRepository;
+  private final MediaService mediaService;
+
+  private static final String PROFILE_IMAGE_DIR = "profile/artist";
 
   private Pattern artistsPattern = null;
 
@@ -32,11 +35,13 @@ public class ArtistService {
       Sort.by(Sort.Direction.ASC, "unitId")
       .and(Sort.by(Sort.Direction.ASC, "sortOrder"))
       .and(Sort.by(Sort.Direction.ASC, "id"))
-      );
+      ).stream().map(this::attachProfileUrl).toList();
   }
 
   public Artist getById(Long id) {
-    return artistRepository.findById(id).orElseThrow(() -> new NotFoundException("No Artists exists: " + id));
+    return artistRepository.findById(id)
+      .map(this::attachProfileUrl)
+      .orElseThrow(() -> new NotFoundException("No Artists exists: " + id));
   }
 
   public List<String> getCheckedArtists() {
@@ -46,6 +51,7 @@ public class ArtistService {
   @Transactional
   public Artist save(ArtistForm form) {
     Artist artist = new Artist();
+    artist.setCode(form.getCode());
     artist.setName(form.getName());
     artist.setUnit(unitRepository.findByCode(form.getUnitCode()).orElse(null));
     artist.setBirthday(form.getBirthday());
@@ -61,6 +67,7 @@ public class ArtistService {
   public Artist update(ArtistForm form, Long id) {
     return artistRepository.findById(id)
       .map(artist -> {
+        artist.setCode(form.getCode());
         artist.setName(form.getName());
         artist.setUnit(unitRepository.findByCode(form.getUnitCode()).orElse(null));
         artist.setBirthday(form.getBirthday());
@@ -121,5 +128,12 @@ public class ArtistService {
 
   private void resetPattern() {
     artistsPattern = null;
+  }
+
+  public Artist attachProfileUrl(Artist artist) {
+    if (artist.getProfileUrl() == null) {
+      mediaService.getImageUrl(artist.getCode(), PROFILE_IMAGE_DIR).ifPresent(artist::setProfileUrl);
+    }
+    return artist;
   }
 }

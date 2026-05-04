@@ -18,15 +18,29 @@ import lombok.RequiredArgsConstructor;
 public class UnitService {
   private final UnitRepository unitRepository;
 
+  private final ArtistService artistService;
+
+  private final MediaService mediaService;
+
+  private static final String PROFILE_IMAGE_DIR = "profile/unit";
+
   public List<Unit> findAll() {
     return unitRepository.findAll(
       Sort.by(Sort.Direction.ASC, "sortOrder")
       .and(Sort.by(Sort.Direction.ASC, "id"))
-    );
+    ).stream().map(this::attachProfileUrl).toList();
   }
 
   public Unit getOne(Long id) {
-    return unitRepository.findById(id).orElseThrow(() -> new NotFoundException("Unit not exists: " + id));
+    return unitRepository.findById(id)
+      .map(this::attachProfileUrl)
+      .orElseThrow(() -> new NotFoundException("Unit not exists: " + id));
+  }
+
+  public Unit getByCode(String code) {
+    return unitRepository.findByCode(code)
+      .map(this::attachProfileUrl)
+      .orElseThrow(() -> new NotFoundException("Unit not exists: " + code));
   }
 
   public List<Unit> getCheckedUnits() {
@@ -59,5 +73,13 @@ public class UnitService {
   @Transactional
   public void delete(Long id) {
     unitRepository.deleteById(id);
+  }
+
+  private Unit attachProfileUrl(Unit unit) {
+    if (unit.getProfileUrl() == null) {
+      mediaService.getImageUrl(unit.getCode(), PROFILE_IMAGE_DIR).ifPresent(unit::setProfileUrl);
+    }
+    unit.getArtists().forEach(artistService::attachProfileUrl);
+    return unit;
   }
 }

@@ -10,6 +10,16 @@
     "description": "media contents directory path"
   },
   {
+    "name": "rxd.image-dir",
+    "type": "java.lang.String",
+    "description": "image directory path"
+  },
+  {
+    "name": "rxd.image-prefix",
+    "type": "java.lang.String",
+    "description": "image url prefix"
+  },
+  {
     "name": "rxd.contents-prefix",
     "type": "java.lang.String",
     "description": "media contents url prefix"

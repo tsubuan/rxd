@@ -21,6 +21,9 @@ public class ArtistForm implements Serializable {
 
   private Long id;
 
+  @Size(max = 32)
+  private String code;
+
   @NotBlank
   @Size(max = 128)
   private String name;

@@ -7,8 +7,8 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.tsubuan.rxd.form.ProgramForm;
 import com.tsubuan.rxd.form.ProgramImportForm;
+import com.tsubuan.rxd.form.SearchForm;
 import com.tsubuan.rxd.model.Program;
-import com.tsubuan.rxd.model.SearchFilter;
 import com.tsubuan.rxd.model.Template;
 import com.tsubuan.rxd.service.ProgramService;
 
@@ -18,6 +18,7 @@ import lombok.RequiredArgsConstructor;
 import java.util.List;
 import java.util.Optional;
 
+import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -66,9 +67,9 @@ public class ProgramController {
     return programService.createTemplateFromProgram(id);
   }
 
-  @GetMapping("/program/search")
-  public @ResponseBody List<Program> search(@RequestParam("kw") String keyword, @RequestParam(value = "filter", defaultValue = "ALL") SearchFilter filter) {
-    return programService.searchPrograms(keyword, filter.getValue());
+  @PostMapping("/program/search")
+  public @ResponseBody List<Program> search(@Validated @RequestBody SearchForm form) {
+    return programService.searchPrograms(form);
   }
 
   @PostMapping("/program/import")

@@ -20,6 +20,10 @@ public class AppProperties {
 
   private String contentsPrefix;
 
+  private String imageDir;
+
+  private String imagePrefix;
+
   private Integer feedPeriod;
 
   private List<String> realtimeOnly;

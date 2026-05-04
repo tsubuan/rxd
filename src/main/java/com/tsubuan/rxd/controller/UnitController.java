@@ -4,6 +4,7 @@ import java.util.List;
 
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
@@ -29,9 +30,14 @@ public class UnitController {
     return unitService.findAll();
   }
 
-  @RequestMapping("/unit/{id}")
+  @GetMapping("/unit/{id:[0-9]+}")
   public Unit getOne(@PathVariable Long id) {
     return unitService.getOne(id);
+  }
+
+  @GetMapping("/unit/{code:[^0-9].*}")
+  public Unit getByCode(@PathVariable String code) {
+    return unitService.getByCode(code);
   }
 
   @RequestMapping("/unit/options")
