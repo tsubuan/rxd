@@ -21,7 +21,7 @@ rxd:
   contents-dir: ${CONTENTS_DIR:/home/radio/radio/contents}
   contents-prefix: ${CONTENTS_PREFIX:https://tsubuan.com/radio/contents/}
   image-dir: ${IMAGE_DIR:/home/radio/images}
-  image-prefix: ${IMAGE_PREFIX:https://tsubuan.com/radio/images/}
+  image-prefix: ${IMAGE_PREFIX:https://tsubuan.com/radio/images}
   feed-period: 14
   realtime-only:
     - JOAK

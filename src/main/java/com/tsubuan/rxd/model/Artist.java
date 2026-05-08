@@ -38,6 +38,9 @@ public class Artist implements Serializable {
   private LocalDate birthday;
 
   @Transient
+  private String avatarUrl;
+
+  @Transient
   private String profileUrl;
 
   @JsonIgnore

@@ -26,6 +26,7 @@ public class ArtistService {
   private final UnitRepository unitRepository;
   private final MediaService mediaService;
 
+  private static final String AVATAR_IMAGE_DIR = "avatar";
   private static final String PROFILE_IMAGE_DIR = "profile/artist";
 
   private Pattern artistsPattern = null;
@@ -131,6 +132,9 @@ public class ArtistService {
   }
 
   public Artist attachProfileUrl(Artist artist) {
+    if (artist.getAvatarUrl() == null) {
+      mediaService.getImageUrl(artist.getCode(), AVATAR_IMAGE_DIR).ifPresent(artist::setAvatarUrl);
+    }
     if (artist.getProfileUrl() == null) {
       mediaService.getImageUrl(artist.getCode(), PROFILE_IMAGE_DIR).ifPresent(artist::setProfileUrl);
     }
