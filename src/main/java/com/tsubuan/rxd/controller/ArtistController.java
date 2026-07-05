@@ -7,7 +7,6 @@ import org.springframework.web.bind.annotation.RestController;
 import com.tsubuan.rxd.form.ArtistForm;
 import com.tsubuan.rxd.model.Artist;
 import com.tsubuan.rxd.service.ArtistService;
-
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 

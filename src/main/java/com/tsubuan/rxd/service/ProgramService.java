@@ -18,15 +18,10 @@ import java.util.stream.Stream;
 
 import org.jsoup.Jsoup;
 import org.springframework.data.domain.Sort;
-import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
-import org.springframework.http.RequestEntity;
-import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
-import org.springframework.web.client.RestTemplate;
+import org.springframework.web.client.RestClient;
 import org.springframework.web.util.UriComponentsBuilder;
-import org.springframework.web.util.UriTemplate;
-
 import com.tsubuan.rxd.config.AppProperties;
 import com.tsubuan.rxd.exception.NotFoundException;
 import com.tsubuan.rxd.form.ProgramForm;
@@ -68,8 +63,13 @@ public class ProgramService {
   private final MediaService mediaService;
   private final ProgramSpecification programSpecification;
 
+  private final RestClient restClient;
+
   public List<Program> findAll(Optional<String> from, Optional<String> to, Optional<String> stationCode, Optional<String> keyword, Optional<Boolean> scheduledOnly) {
-    return programRepository.findAll(programSpecification.buildFindAllSpecification(from, to, stationCode, keyword, scheduledOnly), Sort.by(Sort.Direction.ASC, "dateTime"));
+    return programRepository.findAll(
+      programSpecification.buildFindAllSpecification(from, to, stationCode, keyword, scheduledOnly),
+      Sort.by(Sort.Direction.ASC, Program::getDateTime)
+    );
   }
 
   public List<Program> findByRadioDate(String from, String to) {
@@ -206,47 +206,44 @@ public class ProgramService {
   }
 
   private List<Program> fetchPrograms(String date, String area) {
-    var uriTemplate = new UriTemplate(appProperties.getApiUrl() + "/program/date/{date}/{area}.xml");
-    var uri = uriTemplate.expand(date, area);
-    var requestEntity = RequestEntity.get(uri).accept(MediaType.APPLICATION_XML).build();
-    var restTemplate = new RestTemplate();
-    ResponseEntity<RadikoResponse> response = restTemplate.exchange(requestEntity, RadikoResponse.class);
-    if (response.getStatusCode().is2xxSuccessful()) {
-      RadikoResponse radikoResponse = response.getBody();
-      if (radikoResponse != null) {
-        return radikoResponse.getStations().stream()
-          .map(station -> {
-            return station.getRadikoPrograms().getPrograms().stream()
-              .filter(this::containsFeaturedArtists)
-              .map(radiko -> toProgram(radiko, stationService.getByCode(station.getId()), false))
-              ;
-          })
-          .flatMap(Function.identity())
-          .sorted(Comparator.comparing(Program::getDateTime))
-          .toList();
-      }
+    RadikoResponse radikoResponse = restClient.get()
+      .uri(appProperties.getApiUrl() + "/program/date/{date}/{area}.xml", date, area)
+      .accept(MediaType.APPLICATION_XML)
+      .retrieve()
+      .body(RadikoResponse.class);
+
+    if (radikoResponse != null) {
+      return radikoResponse.getStations().stream()
+        .map(station -> {
+          return station.getRadikoPrograms().getPrograms().stream()
+            .filter(this::containsFeaturedArtists)
+            .map(radiko -> toProgram(radiko, stationService.getByCode(station.getId()), false))
+            ;
+        })
+        .flatMap(Function.identity())
+        .sorted(Comparator.comparing(Program::getDateTime))
+        .toList();
     }
+
     return Collections.emptyList();
   }
 
   private Program fetchProgram(String stationCode, LocalDateTime dateTime) {
     String radioDate = dateTime.minusHours(5L).toLocalDate().format(DateTimeFormatter.BASIC_ISO_DATE);
-    var uriTemplate = new UriTemplate(appProperties.getApiUrl() + "/program/station/date/{date}/{stationCode}.xml");
-    var uri = uriTemplate.expand(radioDate, stationCode);
-    var requestEntity = RequestEntity.get(uri).accept(MediaType.APPLICATION_XML).build();
-    var restTemplate = new RestTemplate();
-    ResponseEntity<RadikoResponse> response = restTemplate.exchange(requestEntity, RadikoResponse.class);
-    if (response.getStatusCode().is2xxSuccessful()) {
-      RadikoResponse radikoResponse = response.getBody();
-      if (radikoResponse != null) {
-        Station station = stationService.getByCode(stationCode);
-        String fromTime = dateTime.format(DATE_TIME_FORMATTER);
-        return radikoResponse.getStations().getFirst().getRadikoPrograms().getPrograms().stream()
-          .filter(radiko -> radiko.getFt().equals(fromTime))
-          .map(radiko -> toProgram(radiko, station, true))
-          .findFirst()
-          .orElse(null);
-      }
+    RadikoResponse radikoResponse = restClient.get()
+      .uri(appProperties.getApiUrl() + "/program/station/date/{date}/{stationCode}.xml", radioDate, stationCode)
+      .accept(MediaType.APPLICATION_XML)
+      .retrieve()
+      .body(RadikoResponse.class);
+
+    if (radikoResponse != null) {
+      Station station = stationService.getByCode(stationCode);
+      String fromTime = dateTime.format(DATE_TIME_FORMATTER);
+      return radikoResponse.getStations().getFirst().getRadikoPrograms().getPrograms().stream()
+        .filter(radiko -> radiko.getFt().equals(fromTime))
+        .map(radiko -> toProgram(radiko, station, true))
+        .findFirst()
+        .orElse(null);
     }
     return null;
   }
@@ -259,26 +256,23 @@ public class ProgramService {
         .queryParamIfPresent("area_id", Optional.ofNullable(form.getArea()))
         .encode()
         .build();
-        log.info("search uri: {}", uriComponents.toUri());
-    var headers = new HttpHeaders();
-    headers.set("X-Radiko-App", "pc_html5");
-    headers.set("X-Radiko-App-Version", "0.0.1");
-    headers.set("X-Radiko-User", "dummy_user");
-    headers.set("X-Radiko-Device", "pc");
-    var requestEntity = RequestEntity.get(uriComponents.toUri())
+
+    RadikoSearchResponse searchResponse = restClient.get()
+      .uri(uriComponents.toUri())
       .accept(MediaType.APPLICATION_JSON)
-      .headers(headers)
-      .build();
-    var response = new RestTemplate().exchange(requestEntity, RadikoSearchResponse.class);
-    if (response.getStatusCode().is2xxSuccessful()) {
-      RadikoSearchResponse radikoResponse = response.getBody();
-      if (radikoResponse != null) {
-        return radikoResponse.getData().stream()
+      .header("X-Radiko-App", "pc_html5")
+      .header("X-Radiko-App-Version", "0.0.1")
+      .header("X-Radiko-User", "dummy_user")
+      .header("X-Radiko-Device", "pc")
+      .retrieve()
+      .body(RadikoSearchResponse.class);
+
+      if (searchResponse != null) {
+        return searchResponse.getData().stream()
           .map(this::toProgram)
           .sorted(Comparator.comparing(Program::getDateTime))
           .toList();
       }
-    }
     return Collections.emptyList();
   }
 
@@ -331,7 +325,6 @@ public class ProgramService {
   }
 
   private Program toProgram(final RadikoSearchData radiko) {
-    log.debug("radiko: {}", radiko);
     var performers = normalize(radiko.getPerformer());
     var templates = templateService.getAutoImportable();
     var station = stationService.getByCode(radiko.getStationId());

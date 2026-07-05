@@ -23,7 +23,7 @@ public class TemplateService {
   private final StationService stationService;
 
   public List<Template> getAll() {
-    return templateRepository.findAll(Sort.by(Sort.Direction.ASC, "code"));
+    return templateRepository.findAll(Sort.by(Sort.Direction.ASC, Template::getCode));
   }
 
   public Template getOne(Long id) {

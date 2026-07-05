@@ -10,4 +10,6 @@ public interface ArtistRepository extends JpaRepository<Artist, Long> {
   List<Artist> findByChecked(boolean checked);
 
   List<Artist> findByBirthdayIsNotNull();
+
+  List<Artist> findByCode(String code);
 }

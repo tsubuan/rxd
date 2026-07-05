@@ -42,7 +42,7 @@ public class StationService {
   @Cacheable(cacheNames = "stationOptions")
   public List<SelectOption> getStationOptions() {
     return stationRepository
-      .findAll(Sort.by(Order.desc("rating")).and(Sort.by("areaId", "id")))
+      .findAll(Sort.by(Order.desc(Station::getRating)).and(Sort.by(Station::getAreaId, Station::getId)))
       .stream().map(s -> new SelectOption(s.getName(), s.getCode())).toList();
   }
 

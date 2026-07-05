@@ -30,7 +30,7 @@ public class Unit implements Serializable {
   private String name;
 
   @Transient
-  private String profileUrl;
+  private String avatarUrl;
 
   private boolean checked;
 

@@ -6,6 +6,8 @@ import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
+import org.jspecify.annotations.NonNull;
+import org.springframework.data.core.PropertyPath;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 
@@ -14,6 +16,7 @@ import com.tsubuan.rxd.form.ArtistForm;
 import com.tsubuan.rxd.model.Artist;
 import com.tsubuan.rxd.model.Unit;
 import com.tsubuan.rxd.repository.ArtistRepository;
+import com.tsubuan.rxd.repository.ProfileRepository;
 import com.tsubuan.rxd.repository.UnitRepository;
 
 import jakarta.transaction.Transactional;
@@ -24,19 +27,12 @@ import lombok.RequiredArgsConstructor;
 public class ArtistService {
   private final ArtistRepository artistRepository;
   private final UnitRepository unitRepository;
-  private final MediaService mediaService;
-
-  private static final String AVATAR_IMAGE_DIR = "avatar";
-  private static final String PROFILE_IMAGE_DIR = "profile/artist";
+  private final ProfileRepository profileRepository;
 
   private Pattern artistsPattern = null;
 
   public List<Artist> getAll() {
-    return artistRepository.findAll(
-      Sort.by(Sort.Direction.ASC, "unitId")
-      .and(Sort.by(Sort.Direction.ASC, "sortOrder"))
-      .and(Sort.by(Sort.Direction.ASC, "id"))
-      ).stream().map(this::attachProfileUrl).toList();
+    return getAllArtists().stream().map(this::attachProfileUrl).toList();
   }
 
   public Artist getById(Long id) {
@@ -102,9 +98,7 @@ public class ArtistService {
 
   public List<String> getFeaturedArtists(String performers) {
     if (performers != null) {
-      var featuredArtists = getAll().stream()
-        .filter(artist -> isFeatured(artist, performers))
-        .toList();
+      var featuredArtists = findFeaturedArtists(performers);
       var featuredUnits = unitRepository.findAll().stream()
         .filter(unit -> performers.contains(unit.getName()))
         .filter(unit -> !featuredArtists.stream().map(Artist::getUnit).anyMatch(u -> unit.getId().equals(u.getId())))
@@ -115,16 +109,30 @@ public class ArtistService {
     return Collections.emptyList();
   }
 
+  private List<Artist> findFeaturedArtists(@NonNull String performers) {
+    return getAllArtists().stream()
+      .filter(artist -> isFeatured(artist, performers))
+      .toList();
+  }
+
+  private List<Artist> getAllArtists() {
+    return artistRepository.findAll(
+      Sort.by(Sort.Direction.ASC, PropertyPath.of(Artist::getUnit).then(Unit::getId))
+      .and(Sort.by(Sort.Direction.ASC, Artist::getSortOrder))
+      .and(Sort.by(Sort.Direction.ASC, Artist::getId))
+      );
+  }
+
+  private boolean isFeatured(Artist artist, String performers) {
+    return performers.contains(artist.getName())
+      || (artist.isNeedFix() && performers.contains(artist.getName().replace("﨑", "崎")));
+  }
+
   private String defixedPattern(Artist artist) {
     if (artist.isNeedFix()) {
       return artist.getName().replace("﨑", "(﨑|崎)");
     }
     return artist.getName();
-  }
-
-  private boolean isFeatured(Artist artist, String description) {
-    return description.contains(artist.getName())
-      || (artist.isNeedFix() && description.contains(artist.getName().replace("﨑", "崎")));
   }
 
   private void resetPattern() {
@@ -133,10 +141,10 @@ public class ArtistService {
 
   public Artist attachProfileUrl(Artist artist) {
     if (artist.getAvatarUrl() == null) {
-      mediaService.getImageUrl(artist.getCode(), AVATAR_IMAGE_DIR).ifPresent(artist::setAvatarUrl);
+      profileRepository.findAvatarUrlById(artist.getCode()).ifPresent(artist::setAvatarUrl);
     }
     if (artist.getProfileUrl() == null) {
-      mediaService.getImageUrl(artist.getCode(), PROFILE_IMAGE_DIR).ifPresent(artist::setProfileUrl);
+      profileRepository.findProfileUrlsById(artist.getCode()).ifPresent(artist::setProfileUrl);
     }
     return artist;
   }

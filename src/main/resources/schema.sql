@@ -93,3 +93,9 @@ CREATE TABLE templates (
     start_time VARCHAR(8),
     auto_import BOOLEAN NOT NULL
 );
+
+DROP TABLE IF EXISTS profiles;
+CREATE TABLE profiles (
+    id VARCHAR(32) PRIMARY KEY,
+    json JSON NOT NULL
+);
