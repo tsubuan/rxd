@@ -208,7 +208,6 @@ public class ProgramService {
   private List<Program> fetchPrograms(String date, String area) {
     RadikoResponse radikoResponse = restClient.get()
       .uri(appProperties.getApiUrl() + "/program/date/{date}/{area}.xml", date, area)
-      .accept(MediaType.APPLICATION_XML)
       .retrieve()
       .body(RadikoResponse.class);
 
@@ -232,7 +231,6 @@ public class ProgramService {
     String radioDate = dateTime.minusHours(5L).toLocalDate().format(DateTimeFormatter.BASIC_ISO_DATE);
     RadikoResponse radikoResponse = restClient.get()
       .uri(appProperties.getApiUrl() + "/program/station/date/{date}/{stationCode}.xml", radioDate, stationCode)
-      .accept(MediaType.APPLICATION_XML)
       .retrieve()
       .body(RadikoResponse.class);
 

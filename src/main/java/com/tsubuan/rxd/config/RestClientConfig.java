@@ -3,7 +3,7 @@ package com.tsubuan.rxd.config;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.client.ClientHttpRequestFactory;
-import org.springframework.http.client.SimpleClientHttpRequestFactory;
+import org.springframework.http.client.JdkClientHttpRequestFactory;
 import org.springframework.web.client.RestClient;
 
 @Configuration
@@ -18,8 +18,8 @@ public class RestClientConfig {
 
   @Bean
   public ClientHttpRequestFactory clientHttpRequestFactory() {
-    SimpleClientHttpRequestFactory factory = new SimpleClientHttpRequestFactory();
-    factory.setConnectTimeout(3000);
+    JdkClientHttpRequestFactory factory = new JdkClientHttpRequestFactory();
+    factory.enableCompression(true);
     factory.setReadTimeout(5000);
     return factory;
   }
