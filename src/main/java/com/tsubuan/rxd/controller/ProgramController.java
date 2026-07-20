@@ -9,12 +9,14 @@ import com.tsubuan.rxd.form.ProgramForm;
 import com.tsubuan.rxd.form.ProgramImportForm;
 import com.tsubuan.rxd.form.SearchForm;
 import com.tsubuan.rxd.model.Program;
+import com.tsubuan.rxd.model.ScheduleEvent;
 import com.tsubuan.rxd.model.Template;
 import com.tsubuan.rxd.service.ProgramService;
 
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
 
@@ -75,5 +77,10 @@ public class ProgramController {
   @PostMapping("/program/import")
   public void importProgram(@RequestBody ProgramImportForm form) {
     programService.importSingleProgram(form.getStationCode(), form.getDateTime());
+  }
+
+  @GetMapping("/program/schedule/{start}/{end}")
+  public @ResponseBody List<ScheduleEvent> schedule(@PathVariable LocalDate start, @PathVariable LocalDate end) {
+    return programService.getScheduleEvents(start, end);
   }
 }

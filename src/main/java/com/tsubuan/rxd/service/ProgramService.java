@@ -27,8 +27,11 @@ import com.tsubuan.rxd.exception.NotFoundException;
 import com.tsubuan.rxd.form.ProgramForm;
 import com.tsubuan.rxd.form.SearchForm;
 import com.tsubuan.rxd.model.Channel;
+import com.tsubuan.rxd.model.EventColor;
+import com.tsubuan.rxd.model.EventPayload;
 import com.tsubuan.rxd.model.JobInfo;
 import com.tsubuan.rxd.model.Program;
+import com.tsubuan.rxd.model.ScheduleEvent;
 import com.tsubuan.rxd.model.Station;
 import com.tsubuan.rxd.model.Template;
 import com.tsubuan.rxd.radiko.RadikoProgram;
@@ -274,6 +277,12 @@ public class ProgramService {
     return Collections.emptyList();
   }
 
+  public List<ScheduleEvent> getScheduleEvents(LocalDate start, LocalDate end) {
+    return programRepository.findByRadioDateBetweenOrderByDateTime(start, end).stream()
+      .map(this::toScheduleEvent)
+      .toList();
+  }
+
   private boolean matches(Program program, Template template) {
     return template.getStation().getCode().equals(program.getStation().getCode())
       && (template.getTitlePattern().isEmpty() || Pattern.compile(template.getTitlePattern()).matcher(program.getTitle()).find())
@@ -388,5 +397,43 @@ public class ProgramService {
 
   private JobInfo toJobInfo(Program program) {
     return new JobInfo(program.getCode(), program.getStation().getCode(), program.getDateTime().format(JOB_DATETIME_FORMATTER), program.getDuration());
+  }
+
+  private ScheduleEvent toScheduleEvent(Program program) {
+    EventPayload payload = EventPayload.builder()
+      .code(program.getCode())
+      .artists(program.getArtists())
+      .description(program.getDescription())
+      .build();
+    return ScheduleEvent.builder()
+      .id(program.getId())
+      .title(program.getTitle())
+      .start(program.getDateTime())
+      .end(program.getDateTime().plusMinutes(program.getDuration()))
+      .color(toEventColor(program).toString())
+      .payload(payload)
+      .build();
+  }
+
+  private EventColor toEventColor(Program program) {
+    LocalDateTime currentTime = LocalDateTime.now();
+    LocalDateTime endTime = program.getDateTime().plusMinutes(program.getDuration());
+    if (program.getCode() != null) {
+      // スケジュール済み
+      if (program.isDownloaded()) {
+        // 保存済み
+        return EventColor.GREEN;
+      }
+      if (endTime.isBefore(currentTime)) {
+        return EventColor.RED;
+      }
+      return EventColor.BLUE;
+    }
+
+    // 未スケジュール
+    if (endTime.isBefore(currentTime)) {
+      return EventColor.GRAY;
+    }
+    return EventColor.YELLOW;
   }
 }
