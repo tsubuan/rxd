@@ -1,6 +1,7 @@
 package com.tsubuan.rxd.service;
 
 import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.stream.LongStream;
 import java.util.stream.Stream;
@@ -18,8 +19,6 @@ import net.fortuna.ical4j.model.property.ProdId;
 import net.fortuna.ical4j.model.property.immutable.ImmutableCalScale;
 import net.fortuna.ical4j.model.property.immutable.ImmutableVersion;
 import net.fortuna.ical4j.model.property.Uid;
-import net.fortuna.ical4j.util.RandomUidGenerator;
-import net.fortuna.ical4j.util.UidGenerator;
 
 @Service
 @RequiredArgsConstructor
@@ -51,8 +50,8 @@ public class BirthdayService {
     LocalDate eventDate = birthday.plusYears(age);
     String description = String.format("%sさんの%d歳の誕生日", artist.getName(), age);
     VEvent event = new VEvent(eventDate, eventDate.plusDays(1L), description);
-    UidGenerator ug = new RandomUidGenerator();
-    event.add(new Uid(ug.generateUid().getValue()));
+    String uid = String.format("BD_%04d_%s_%s_%02d", artist.getId(), artist.getCode(), artist.getBirthday().format(DateTimeFormatter.BASIC_ISO_DATE), age);
+    event.add(new Uid(uid));
     return event;
   }
 
