@@ -110,6 +110,9 @@ public class ProgramService {
   @Transactional
   public Program updateProgram(ProgramForm form, Long id) {
     return programRepository.findById(id).map(program -> {
+      if (!program.getDateTime().equals(form.getDateTime()) && program.getContentLength() > 0) {
+        program.setContentLength(0L);
+      }
       program.setCode(form.getCode());
       program.setTitle(form.getTitle());
       program.setArtists(form.getArtists());
