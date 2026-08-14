@@ -21,7 +21,9 @@ import com.tsubuan.rxd.repository.UnitRepository;
 
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 
+@Slf4j
 @Service
 @RequiredArgsConstructor
 public class ArtistService {
@@ -82,6 +84,29 @@ public class ArtistService {
   public void delete(Long id) {
     artistRepository.deleteById(id);
     resetPattern();
+  }
+
+  @Transactional
+  public void reorderArtists(String unitCode, List<Long> idList) {
+    Unit unit = unitRepository.findByCode(unitCode).orElseThrow(() -> new NotFoundException("No Units exists: " + unitCode));
+    List<Artist> artists = artistRepository.findByUnitOrderBySortOrder(unit);
+    if (artists.size() != idList.size()) {
+      throw new IllegalArgumentException("Invalid id list length");
+    }
+
+    int sortOrder = 1;
+    boolean modified = false;
+    for (Long id : idList) {
+      Artist artist = artistRepository.findById(id).orElseThrow(() -> new NotFoundException("No Artists exists: " + id));
+      if (artist.getSortOrder() == null || artist.getSortOrder() != sortOrder) {
+        artist.setSortOrder(sortOrder);
+        modified = true;
+      }
+      sortOrder++;
+    }
+    if (modified) {
+      artistRepository.saveAll(artists);
+    }
   }
 
   public Pattern getArtistsPattern() {

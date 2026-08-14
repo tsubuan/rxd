@@ -1,5 +1,6 @@
 package com.tsubuan.rxd.service;
 
+import java.util.Comparator;
 import java.util.List;
 
 import org.springframework.data.domain.Sort;
@@ -7,6 +8,7 @@ import org.springframework.stereotype.Service;
 
 import com.tsubuan.rxd.exception.NotFoundException;
 import com.tsubuan.rxd.form.UnitForm;
+import com.tsubuan.rxd.model.Artist;
 import com.tsubuan.rxd.model.Unit;
 import com.tsubuan.rxd.repository.UnitRepository;
 
@@ -40,6 +42,7 @@ public class UnitService {
   public Unit getByCode(String code) {
     return unitRepository.findByCode(code)
       .map(this::attachAvatarUrl)
+      .map(this::sortArtists)
       .orElseThrow(() -> new NotFoundException("Unit not exists: " + code));
   }
 
@@ -80,6 +83,11 @@ public class UnitService {
       mediaService.getImageUrl(unit.getCode(), AVATAR_IMAGE_DIR).ifPresent(unit::setAvatarUrl);
     }
     unit.getArtists().forEach(artistService::attachProfileUrl);
+    return unit;
+  }
+
+  private Unit sortArtists(Unit unit) {
+    unit.getArtists().sort(Comparator.comparing(Artist::getSortOrder));
     return unit;
   }
 }

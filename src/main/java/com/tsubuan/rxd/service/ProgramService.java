@@ -221,6 +221,7 @@ public class ProgramService {
       return radikoResponse.getStations().stream()
         .map(station -> {
           return station.getRadikoPrograms().getPrograms().stream()
+            .filter(this::hasMinimalDurations)
             .filter(this::containsFeaturedArtists)
             .map(radiko -> toProgram(radiko, stationService.getByCode(station.getId()), false))
             ;
@@ -381,6 +382,15 @@ public class ProgramService {
         .map(this::normalize)
         .collect(Collectors.joining("\n"));
     return artistService.getArtistsPattern().matcher(contents).find();
+  }
+
+  private boolean hasMinimalDurations(final RadikoProgram program) {
+    try {
+      int duration = Integer.parseInt(program.getDur());
+      return duration >= appProperties.getMinDuration();
+    } catch (NumberFormatException e) {
+      return true;
+    }
   }
 
   private String normalize(final String src) {

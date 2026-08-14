@@ -26,3 +26,4 @@ rxd:
   realtime-only:
     - JOAK
     - JOAK-FM
+  minDuration: 10

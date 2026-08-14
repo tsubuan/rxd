@@ -27,4 +27,6 @@ public class AppProperties {
   private Integer feedPeriod;
 
   private List<String> realtimeOnly;
+
+  private Integer minDuration;
 }

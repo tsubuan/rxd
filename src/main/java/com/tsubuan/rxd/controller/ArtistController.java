@@ -49,4 +49,9 @@ public class ArtistController {
   public void delete(@PathVariable Long id) {
     artistService.delete(id);
   }
+
+  @PutMapping("/artist/reorder/{unitCode}")
+  public void reorderArtists(@PathVariable String unitCode, @RequestBody List<Long> ids) {
+    artistService.reorderArtists(unitCode, ids);
+  }
 }
