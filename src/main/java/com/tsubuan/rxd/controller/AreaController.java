@@ -14,22 +14,22 @@ import com.tsubuan.rxd.service.AreaService;
 import lombok.RequiredArgsConstructor;
 
 @RestController
-@RequestMapping(path = "/api")
+@RequestMapping(path = "/api/area")
 @RequiredArgsConstructor
 public class AreaController {
   private final AreaService areaService;
 
-  @GetMapping("/area")
+  @GetMapping
   public List<Area> getAll() {
     return areaService.getAll();
   }
 
-  @GetMapping("/area/{regionId}")
+  @GetMapping("/{regionId}")
   public List<Area> getByRegion(@PathVariable Long regionId) {
     return areaService.getByRegionId(regionId);
   }
 
-  @PutMapping("/area/{id}/{checked}")
+  @PutMapping("/{id}/{checked}")
   public boolean updateChecked(@PathVariable Long id, @PathVariable boolean checked) {
     return areaService.updateChecked(id, checked);
   }

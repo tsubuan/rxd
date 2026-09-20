@@ -20,37 +20,37 @@ import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 
 @RestController
-@RequestMapping(path = "/api")
+@RequestMapping(path = "/api/artist")
 @RequiredArgsConstructor
 public class ArtistController {
   private final ArtistService artistService;
 
-  @GetMapping("/artist")
+  @GetMapping
   public List<Artist> getAll() {
       return artistService.getAll();
   }
   
-  @GetMapping("/artist/{id}")
+  @GetMapping("/{id}")
   public Artist getByID(@PathVariable Long id) {
       return artistService.getById(id);
   }
 
-  @PostMapping("/artist")
+  @PostMapping
   public @ResponseBody Artist newArtist(@RequestBody @Valid ArtistForm form) {
     return artistService.save(form);
   }
 
-  @PutMapping("/artist/{id}")
+  @PutMapping("/{id}")
   public Artist update(@RequestBody @Valid ArtistForm form, @PathVariable Long id) {
     return artistService.update(form, id);
   }
 
-  @DeleteMapping("/artist/{id}")
+  @DeleteMapping("/{id}")
   public void delete(@PathVariable Long id) {
     artistService.delete(id);
   }
 
-  @PutMapping("/artist/reorder/{unitCode}")
+  @PutMapping("/reorder/{unitCode}")
   public void reorderArtists(@PathVariable String unitCode, @RequestBody List<Long> ids) {
     artistService.reorderArtists(unitCode, ids);
   }

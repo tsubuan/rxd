@@ -283,6 +283,7 @@ public class ProgramService {
 
   public List<ScheduleEvent> getScheduleEvents(LocalDate start, LocalDate end) {
     return programRepository.findByRadioDateBetweenOrderByDateTime(start, end).stream()
+      .filter(p -> p.getCode() != null)
       .map(this::toScheduleEvent)
       .toList();
   }
@@ -423,7 +424,7 @@ public class ProgramService {
       .title(program.getTitle())
       .start(program.getDateTime())
       .end(program.getDateTime().plusMinutes(program.getDuration()))
-      .color(toEventColor(program).toString())
+      .color(toEventColor(program).getColor())
       .payload(payload)
       .build();
   }
@@ -435,18 +436,18 @@ public class ProgramService {
       // スケジュール済み
       if (program.isDownloaded()) {
         // 保存済み
-        return EventColor.GREEN;
+        return EventColor.DOWNLOADED;
       }
       if (endTime.isBefore(currentTime)) {
-        return EventColor.RED;
+        return EventColor.MISSED;
       }
-      return EventColor.BLUE;
+      return EventColor.SCHEDULED;
     }
 
     // 未スケジュール
     if (endTime.isBefore(currentTime)) {
-      return EventColor.GRAY;
+      return EventColor.OTHER;
     }
-    return EventColor.YELLOW;
+    return EventColor.UNSCHEDULED;
   }
 }

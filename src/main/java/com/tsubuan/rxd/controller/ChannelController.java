@@ -21,22 +21,22 @@ import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 
 @RestController
-@RequestMapping(path = "/api")
+@RequestMapping(path = "/api/channel")
 @RequiredArgsConstructor
 public class ChannelController {
   private final ChannelRepository channelRepository;
 
-  @GetMapping("/channel")
+  @GetMapping
   public List<Channel> getAll() {
       return channelRepository.findAll();
   }
 
-  @GetMapping("/channel/{id}")
+  @GetMapping("/{id}")
   public Channel getOne(@PathVariable Long id) {
     return channelRepository.findById(id).orElseThrow(() -> new NotFoundException("No Channel exists: " + id));
   }
 
-  @PostMapping("/channel")
+  @PostMapping
   public @ResponseBody Channel newChannel(@RequestBody @Valid ChannelForm form) {
       Channel channel = new Channel();
       channel.setCode(form.getCode());
@@ -47,7 +47,7 @@ public class ChannelController {
       return channelRepository.save(channel);
   }
 
-  @PutMapping("/channel/{id}")
+  @PutMapping("/{id}")
   public Channel updateChannel(@RequestBody @Valid ChannelForm form, @PathVariable Long id) {
     return channelRepository.findById(id).map(channel -> {
       channel.setCode(form.getCode());
@@ -59,7 +59,7 @@ public class ChannelController {
     }).orElseThrow(() -> new NotFoundException("No Channel exists: " + id));
   }
 
-  @DeleteMapping("/channel/{id}")
+  @DeleteMapping("/{id}")
   public void deleteChannel(@PathVariable Long id) {
     channelRepository.deleteById(id);
   }

@@ -20,42 +20,42 @@ import com.tsubuan.rxd.service.UnitService;
 import lombok.RequiredArgsConstructor;
 
 @RestController
-@RequestMapping(path = "/api")
+@RequestMapping(path = "/api/unit")
 @RequiredArgsConstructor
 public class UnitController {
   private final UnitService unitService;
 
-  @RequestMapping("/unit")
+  @RequestMapping
   public List<Unit> findAll() {
     return unitService.findAll();
   }
 
-  @GetMapping("/unit/{id:[0-9]+}")
+  @GetMapping("/{id:[0-9]+}")
   public Unit getOne(@PathVariable Long id) {
     return unitService.getOne(id);
   }
 
-  @GetMapping("/unit/{code:[^0-9].*}")
+  @GetMapping("/{code:[^0-9].*}")
   public Unit getByCode(@PathVariable String code) {
     return unitService.getByCode(code);
   }
 
-  @RequestMapping("/unit/options")
+  @RequestMapping("/options")
   public List<SelectOption> getSelectOptions() {
     return unitService.findAll().stream().map(u -> new SelectOption(u.getName(), u.getCode())).toList();
   }
 
-  @PostMapping("/unit")
+  @PostMapping
   public Unit newUnit(@RequestBody @Validated UnitForm form) {
     return unitService.newUnit(form);
   }
 
-  @PutMapping("/unit/{id}")
+  @PutMapping("/{id}")
   public Unit update(@RequestBody @Validated UnitForm form, @PathVariable Long id) {
     return unitService.update(form, id);
   }
 
-  @DeleteMapping("/unit/{id}")
+  @DeleteMapping("/{id}")
   public void delete(@PathVariable Long id) {
     unitService.delete(id);
   }

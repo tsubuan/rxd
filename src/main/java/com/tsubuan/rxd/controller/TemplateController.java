@@ -21,37 +21,37 @@ import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 
 @RestController
-@RequestMapping(path = "/api")
+@RequestMapping(path = "/api/template")
 @RequiredArgsConstructor
 public class TemplateController {
   private final TemplateService templateService;
   private final ProgramService programService;
 
-  @GetMapping("/template")
+  @GetMapping
   public @ResponseBody List<Template> getAll() {
     return templateService.getAll();
   }
 
-  @GetMapping("/template/{id}")
+  @GetMapping("/{id}")
   public @ResponseBody Template getOne(@PathVariable Long id) {
     return templateService.getOne(id);
   }
 
-  @PostMapping("/template")
+  @PostMapping
   public Template newTemplate(@RequestBody @Valid TemplateForm form) {
     var template = templateService.save(form);
     programService.updateTemplateCode(template);
     return template;
   }
 
-  @PutMapping("/template/{id}")
+  @PutMapping("/{id}")
   public Template updateTemplate(@RequestBody @Valid TemplateForm form, @PathVariable Long id) {
     var template = templateService.update(form, id);
     programService.updateTemplateCode(template);
     return template;
   }
 
-  @DeleteMapping("/template/{id}")
+  @DeleteMapping("/{id}")
   public void deleteTemplate(@PathVariable Long id) {
     templateService.delete(id);
   }

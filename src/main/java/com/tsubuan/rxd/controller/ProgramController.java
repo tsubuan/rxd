@@ -29,12 +29,12 @@ import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 
 @RestController
-@RequestMapping(path = "/api")
+@RequestMapping(path = "/api/program")
 @RequiredArgsConstructor
 public class ProgramController {
   private final ProgramService programService;
 
-  @GetMapping("/program")
+  @GetMapping
   public @ResponseBody List<Program> getAll(
     @RequestParam("fd") Optional<String> from,
     @RequestParam("td") Optional<String> to,
@@ -44,42 +44,42 @@ public class ProgramController {
     return programService.findAll(from, to, station, keyword, scheduledOnly);
   }
 
-  @GetMapping("/program/{id}")
+  @GetMapping("/{id}")
   public @ResponseBody Program getOne(@PathVariable Long id) {
     return programService.getOne(id);
   }
 
-  @PutMapping("/program/{id}")
+  @PutMapping("/{id}")
   public @ResponseBody Program updateProgram(@RequestBody @Valid ProgramForm form, @PathVariable Long id) {
     return programService.updateProgram(form, id);
   }
 
-  @PutMapping("/program/{id}/{code}")
+  @PutMapping("/{id}/{code}")
   public @ResponseBody Program updateProgramCode(@PathVariable Long id, @PathVariable String code) {
     return programService.updateProgramCode(id, code);
   }
 
-  @DeleteMapping("/program/{id}")
+  @DeleteMapping("/{id}")
   public void delete(@PathVariable Long id) {
     programService.delete(id);
   }
 
-  @GetMapping("/program/template/{id}")
+  @GetMapping("/template/{id}")
   public @ResponseBody Template createTemplate(@PathVariable Long id) {
     return programService.createTemplateFromProgram(id);
   }
 
-  @PostMapping("/program/search")
+  @PostMapping("/search")
   public @ResponseBody List<Program> search(@Validated @RequestBody SearchForm form) {
     return programService.searchPrograms(form);
   }
 
-  @PostMapping("/program/import")
+  @PostMapping("/import")
   public void importProgram(@RequestBody ProgramImportForm form) {
     programService.importSingleProgram(form.getStationCode(), form.getDateTime());
   }
 
-  @GetMapping("/program/schedule/{start}/{end}")
+  @GetMapping("/schedule/{start}/{end}")
   public @ResponseBody List<ScheduleEvent> schedule(@PathVariable LocalDate start, @PathVariable LocalDate end) {
     return programService.getScheduleEvents(start, end);
   }

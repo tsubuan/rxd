@@ -2,18 +2,23 @@ package com.tsubuan.rxd.model;
 
 public enum EventColor {
   /** スケジュール済み */
-  BLUE,
+  SCHEDULED("blue"),
   /** 保存済み */
-  GREEN,
+  DOWNLOADED("green"),
   /** スケジュールなし */
-  YELLOW,
+  UNSCHEDULED("cyan"),
   /** スケジュール済み、未保存 */
-  RED,
+  MISSED("red"),
   /** スケジュールなし、過去 */
-  GRAY;
+  OTHER("gray");
 
-  @Override
-  public String toString() {
-    return name().toLowerCase();
+  private String color;
+
+  EventColor(String color) {
+    this.color = color;
+  }
+
+  public String getColor() {
+    return this.color;
   }
 }

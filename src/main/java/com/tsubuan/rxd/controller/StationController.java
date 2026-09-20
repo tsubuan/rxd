@@ -18,32 +18,32 @@ import org.springframework.web.bind.annotation.PutMapping;
 
 
 @RestController
-@RequestMapping(path = "/api")
+@RequestMapping(path = "/api/station")
 @RequiredArgsConstructor
 public class StationController {
   private final StationService stationService;
 
-  @GetMapping("/station")
+  @GetMapping
   public @ResponseBody List<Station> getAll() {
     return stationService.getAll();
   }
 
-  @GetMapping("/station/{id:[0-9]+}")
+  @GetMapping("/{id:[0-9]+}")
   public Station getById(@PathVariable Long id) {
     return stationService.getById(id);
   }
 
-  @GetMapping("/station/{areaCode:JP[0-9]{2}}")
+  @GetMapping("/{areaCode:JP[0-9]{2}}")
   public List<Station> getByCode(@PathVariable String areaCode) {
     return stationService.getByAreaCode(areaCode);
   }
 
-  @GetMapping("/station/options")
+  @GetMapping("/options")
   public List<SelectOption> getSelectOptions() {
     return stationService.getStationOptions();
   }
 
-  @PutMapping("/station/{id}/{rating:[0-5]}")
+  @PutMapping("/{id}/{rating:[0-5]}")
   public void updateRating(@PathVariable Long id, @PathVariable Integer rating) {
     stationService.updateRating(id, rating);
   }

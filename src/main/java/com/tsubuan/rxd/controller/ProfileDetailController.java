@@ -11,17 +11,17 @@ import com.tsubuan.rxd.service.ProfileService;
 import lombok.RequiredArgsConstructor;
 
 @RestController
-@RequestMapping(path = "/api")
+@RequestMapping(path = "/api/profile/{id}")
 @RequiredArgsConstructor
 public class ProfileDetailController {
   private final ProfileService profileService;
 
-  @GetMapping("/profile/{id}")
+  @GetMapping
   public String getProfile(@PathVariable Long id) {
     return profileService.getProfile(id);
   }
 
-  @GetMapping("/profile/{id}/update")
+  @GetMapping("/update")
   public ProfileJson updateProfile(@PathVariable Long id) {
     return profileService.updateProfile(id);
   }
